@@ -17,13 +17,20 @@ export default function PostJobPage() {
   const [salary, setSalary] = useState('₹12,000 – ₹22,000 / month');
   const [experience, setExperience] = useState('Fresher');
   const [vacancies, setVacancies] = useState('10');
+  const [hrPhone, setHrPhone] = useState('');
+  const [hrWhatsapp, setHrWhatsapp] = useState('');
+  const [screeningText, setScreeningText] = useState('');
   const [description, setDescription] = useState(
     'Deliver orders on time and maintain excellent customer service.',
   );
 
-  const steps = ['Job Details', 'Requirements', 'Preview'];
+  const steps = ['Job Details', 'Requirements & Screening', 'Preview'];
 
   const publish = (status: 'Active' | 'Draft') => {
+    const questions = screeningText
+      .split('\n')
+      .map((q) => q.trim())
+      .filter(Boolean);
     postJob({
       title: title.trim() || 'Untitled Job',
       company: company.name,
@@ -39,7 +46,10 @@ export default function PostJobPage() {
       status,
       description: [description],
       requirements: ['10th / 12th Pass or above.', 'Good communication skills.'],
-    });
+      ...(hrPhone ? { hrPhone } : {}),
+      ...(hrWhatsapp ? { hrWhatsapp } : {}),
+      ...(questions.length > 0 ? { screeningQuestions: questions } : {}),
+    } as Parameters<typeof postJob>[0]);
     router.push('/employer/manage-jobs');
   };
 
@@ -117,6 +127,42 @@ export default function PostJobPage() {
                     <option key={t}>{t}</option>
                   ))}
                 </select>
+              </div>
+              <div>
+                <label className="block text-[12px] font-semibold mb-1">
+                  HR Call Phone Number *
+                </label>
+                <input
+                  value={hrPhone}
+                  onChange={(e) => setHrPhone(e.target.value)}
+                  placeholder="+91 9876543210"
+                  className="w-full px-3 py-2 text-[13px] rounded-lg border border-[#eae6f4]"
+                />
+              </div>
+              <div>
+                <label className="block text-[12px] font-semibold mb-1">
+                  HR WhatsApp Number *
+                </label>
+                <input
+                  value={hrWhatsapp}
+                  onChange={(e) => setHrWhatsapp(e.target.value)}
+                  placeholder="+91 9876543210"
+                  className="w-full px-3 py-2 text-[13px] rounded-lg border border-[#eae6f4]"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-[12px] font-semibold mb-1">
+                  Screening Questions for Experienced / High-Salary Roles (optional, 1 per line)
+                </label>
+                <textarea
+                  rows={3}
+                  value={screeningText}
+                  onChange={(e) => setScreeningText(e.target.value)}
+                  placeholder={
+                    'e.g. How many years of Accounting / Tally GST experience do you have?\nWhat is your current & expected monthly salary?'
+                  }
+                  className="w-full px-3 py-2 text-[12.5px] rounded-lg border border-[#eae6f4]"
+                />
               </div>
             </div>
           )}

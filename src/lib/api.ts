@@ -103,8 +103,14 @@ export const api = {
     request<{ deleted: boolean }>(`/jobs/${id}`, { method: 'DELETE' }),
 
   // Apply & Save
-  applyJob: (id: string) =>
-    request<Record<string, unknown>>(`/jobs/${id}/apply`, { method: 'POST' }),
+  applyJob: (
+    id: string,
+    screeningAnswers?: Array<{ question: string; answer: string }>,
+  ) =>
+    request<Record<string, unknown>>(`/jobs/${id}/apply`, {
+      method: 'POST',
+      body: JSON.stringify(screeningAnswers ? { screeningAnswers } : {}),
+    }),
 
   toggleSaveJob: (id: string) =>
     request<{ saved: boolean; jobId: string }>(`/jobs/${id}/save`, { method: 'POST' }),

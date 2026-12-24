@@ -3,24 +3,20 @@
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Phone, Lock, User, Building2, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Mail, Phone, Lock, User, Building2, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useStore } from '@/lib/store';
 
 function LoginContent() {
   const router = useRouter();
   const params = useSearchParams();
-  const { login, sendEmailOtp, verifyEmailOtp, apiConnected } = useStore();
+  const { login, sendEmailOtp, verifyEmailOtp } = useStore();
 
-  const initialRole =
-    params.get('role') === 'admin'
-      ? 'admin'
-      : params.get('role') === 'employer'
-        ? 'employer'
-        : 'candidate';
+  const initialRole = params.get('role') === 'employer' ? 'employer' : 'candidate';
+  const nextPath = params.get('next');
 
-  const [role, setRole] = useState<'candidate' | 'employer' | 'admin'>(initialRole);
+  const [role, setRole] = useState<'candidate' | 'employer'>(initialRole);
   const [mode, setMode] = useState<'login' | 'signup'>(
-    params.get('mode') === 'signup' && initialRole !== 'admin' ? 'signup' : 'login',
+    params.get('mode') === 'signup' ? 'signup' : 'login',
   );
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -34,15 +30,13 @@ function LoginContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const switchRole = (next: 'candidate' | 'employer' | 'admin') => {
-    setRole(next);
-    setError('');
-    setOtpSent(false);
-    setInfoMsg('');
-    if (next === 'admin') {
-      setMode('login');
-      setUseOtpLogin(false);
+  const navigateAfterAuth = (userRole?: string) => {
+    if (nextPath && nextPath.startsWith('/') && !nextPath.startsWith('/admin')) {
+      router.push(nextPath);
+      return;
     }
+    if (userRole === 'EMPLOYER') router.push('/employer/dashboard');
+    else router.push('/candidate/dashboard');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -51,7 +45,6 @@ function LoginContent() {
     setInfoMsg('');
     setLoading(true);
 
-    // 1. Login with Password
     if (mode === 'login' && !useOtpLogin) {
       const res = await login(email.trim(), password);
       setLoading(false);
@@ -59,13 +52,14 @@ function LoginContent() {
         setError(res.error || 'Invalid email or password');
         return;
       }
-      if (res.role === 'ADMIN') router.push('/admin');
-      else if (res.role === 'EMPLOYER') router.push('/employer/dashboard');
-      else router.push('/candidate/dashboard');
+      if (res.role === 'ADMIN') {
+        setError('Please use the private admin portal to sign in.');
+        return;
+      }
+      navigateAfterAuth(res.role);
       return;
     }
 
-    // 2. Email OTP Flow (both Login with OTP & Sign Up with Email OTP verification)
     const purpose = mode === 'signup' ? 'signup' : 'login';
     if (!otpSent) {
       const res = await sendEmailOtp(email.trim(), purpose);
@@ -94,30 +88,19 @@ function LoginContent() {
       setError(res.error || 'Invalid OTP');
       return;
     }
-    if (res.role === 'ADMIN') router.push('/admin');
-    else if (res.role === 'EMPLOYER') router.push('/employer/dashboard');
-    else router.push('/candidate/dashboard');
+    navigateAfterAuth(res.role);
   };
 
   return (
     <div className="min-h-screen bg-[#f5f3fb] flex items-center justify-center p-4">
-      <div className="max-w-4xl w-full bg-white rounded-2xl border border-[#eae6f4] shadow-lg overflow-hidden grid md:grid-cols-12">
-        {/* Left Royal Purple Panel */}
-        <div className="md:col-span-5 bg-gradient-to-br from-[#5b1bc4] to-[#3b1278] p-8 text-white flex flex-col justify-between">
+      <div className="max-w-3xl w-full bg-white rounded-2xl border border-[#eae6f4] shadow-lg overflow-hidden grid md:grid-cols-12">
+        <div className="md:col-span-5 bg-gradient-to-br from-[#5b1bc4] to-[#3b1278] p-7 text-white flex flex-col justify-between">
           <div>
             <Link href="/" className="inline-block bg-white px-3 py-1.5 rounded-xl">
-              <img src="/images/logo.png" alt="Jobscrafter" className="h-6 w-auto" />
+              <img src="/images/logo.png" alt="Jobscrafter" className="h-5.5 w-auto" />
             </Link>
-            <h2 className="mt-8 text-2xl font-extrabold leading-snug">
-              {role === 'admin' ? (
-                <>
-                  Manage Users
-                  <br />
-                  Moderate Jobs
-                  <br />
-                  <span className="text-[#facc15]">Control Platform</span>
-                </>
-              ) : role === 'employer' ? (
+            <h2 className="mt-7 text-xl font-extrabold leading-snug">
+              {role === 'employer' ? (
                 <>
                   Post Jobs
                   <br />
@@ -127,64 +110,45 @@ function LoginContent() {
                 </>
               ) : (
                 <>
-                  Find Jobs
+                  Find Verified Jobs
                   <br />
-                  Build Resume
+                  Build ATS Resume
                   <br />
                   <span className="text-[#facc15]">Grow Your Career</span>
                 </>
               )}
             </h2>
-            <p className="mt-3 text-[12.5px] text-white/80">
-              Real PostgreSQL-backed authentication with JWT sessions for Candidate, Employer &
-              Admin portals.
+            <p className="mt-2.5 text-[12px] text-white/80 leading-relaxed">
+              Sign in to apply for verified jobs, build your professional resume, and manage your
+              public profile.
             </p>
           </div>
 
-          <div className="mt-6 flex justify-center">
-            <svg viewBox="0 0 260 165" className="w-full max-w-[230px] h-auto" fill="none">
-              <ellipse cx="130" cy="146" rx="108" ry="12" fill="#2e1065" fillOpacity="0.45" />
-              <circle cx="132" cy="84" r="64" fill="#ffffff" fillOpacity="0.12" />
-              <rect x="34" y="128" width="192" height="10" rx="5" fill="#ddd6fe" />
-              <path
-                d="M126 88C126 74 137 64 152 64H162C176 64 188 76 188 92V128H126V88Z"
-                fill="#4c1d95"
-              />
-              <circle cx="156" cy="46" r="14" fill="#fde68a" />
-              <path
-                d="M142 44C144 33 156 29 166 35C170 38 171 44 169 48C163 42 150 41 142 44Z"
-                fill="#1e1b4b"
-              />
-              <path d="M140 86L108 112L116 122L152 100" fill="#fde68a" />
-              <path d="M72 90H122L128 128H78L72 90Z" fill="#ffffff" />
-              <rect x="64" y="124" width="76" height="5" rx="2.5" fill="#c4b5fd" />
-              <circle cx="100" cy="109" r="4" fill="#7c3aed" />
-              <rect x="44" y="42" width="54" height="30" rx="7" fill="#ffffff" fillOpacity="0.95" />
-              <rect x="52" y="51" width="24" height="4" rx="2" fill="#7c3aed" />
-              <rect x="52" y="59" width="34" height="3.5" rx="1.75" fill="#cbd5e1" />
-              <circle cx="88" cy="53" r="5" fill="#16a34a" />
-            </svg>
-          </div>
+          <p className="text-[11px] text-white/60 mt-6">© 2026 Jobscrafter · Secure Login</p>
         </div>
 
-        {/* Right Form Panel */}
-        <div className="md:col-span-7 p-7 sm:p-9">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+        <div className="md:col-span-7 p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
-              <h1 className="text-xl font-extrabold text-[#161326]">
+              <h1 className="text-lg font-extrabold text-[#161326]">
                 {mode === 'login' ? 'Welcome Back' : 'Create Account'}
               </h1>
-              <p className="text-[12.5px] text-[#6e6b80]">
-                {mode === 'login' ? 'Sign in with your real account' : 'Register a new account'}
+              <p className="text-[12px] text-[#6e6b80]">
+                {mode === 'login' ? 'Sign in to continue' : 'Register your free account'}
               </p>
             </div>
             <div className="flex bg-[#f3eeff] p-1 rounded-lg text-[11px] font-semibold">
-              {(['candidate', 'employer', 'admin'] as const).map((r) => (
+              {(['candidate', 'employer'] as const).map((r) => (
                 <button
                   key={r}
                   type="button"
-                  onClick={() => switchRole(r)}
-                  className={`px-2.5 py-1 rounded-md capitalize cursor-pointer ${
+                  onClick={() => {
+                    setRole(r);
+                    setError('');
+                    setOtpSent(false);
+                    setInfoMsg('');
+                  }}
+                  className={`px-3 py-1 rounded-md capitalize cursor-pointer ${
                     role === r ? 'bg-[#6b21d6] text-white' : 'text-[#4c1d95]'
                   }`}
                 >
@@ -194,62 +158,52 @@ function LoginContent() {
             </div>
           </div>
 
-          {!apiConnected && (
-            <div className="mb-3.5 px-3 py-2 rounded-lg bg-[#fef3c7] text-[#92400e] text-[11.5px] font-medium flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>
-                PostgreSQL database is disconnected — update <code>backend/.env</code> password
-                for real login/register.
-              </span>
-            </div>
-          )}
-
-          {role !== 'admin' && (
-            <div className="grid grid-cols-2 bg-[#f7f5fc] p-1 rounded-xl border border-[#eae6f4] mb-5 text-[13px] font-semibold">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('login');
-                  setError('');
-                }}
-                className={`py-2 rounded-lg cursor-pointer transition ${
-                  mode === 'login' ? 'bg-[#6b21d6] text-white' : 'text-[#6e6b80]'
-                }`}
-              >
-                Login
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('signup');
-                  setError('');
-                }}
-                className={`py-2 rounded-lg cursor-pointer transition ${
-                  mode === 'signup' ? 'bg-[#6b21d6] text-white' : 'text-[#6e6b80]'
-                }`}
-              >
-                Sign Up
-              </button>
-            </div>
-          )}
+          <div className="grid grid-cols-2 bg-[#f7f5fc] p-1 rounded-xl border border-[#eae6f4] mb-4 text-[12.5px] font-semibold">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setError('');
+                setOtpSent(false);
+              }}
+              className={`py-1.5 rounded-lg cursor-pointer transition ${
+                mode === 'login' ? 'bg-[#6b21d6] text-white' : 'text-[#6e6b80]'
+              }`}
+            >
+              Login
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('signup');
+                setError('');
+                setOtpSent(false);
+              }}
+              className={`py-1.5 rounded-lg cursor-pointer transition ${
+                mode === 'signup' ? 'bg-[#6b21d6] text-white' : 'text-[#6e6b80]'
+              }`}
+            >
+              Sign Up
+            </button>
+          </div>
 
           {error && (
-            <div className="mb-3.5 px-3 py-2 rounded-lg bg-[#fee2e2] text-[#dc2626] text-[12px] font-semibold flex items-center gap-2">
+            <div className="mb-3 px-3 py-2 rounded-lg bg-[#fee2e2] text-[#dc2626] text-[12px] font-semibold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {infoMsg && (
-            <div className="mb-3.5 px-3 py-2 rounded-lg bg-[#dcfce7] text-[#16a34a] text-[12px] font-semibold">
+            <div className="mb-3 px-3 py-2 rounded-lg bg-[#dcfce7] text-[#16a34a] text-[12px] font-semibold">
               ✓ {infoMsg}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form onSubmit={handleSubmit} className="space-y-3">
             {mode === 'signup' && (
               <>
-                <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-[#eae6f4] focus-within:border-[#6b21d6]">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-[#eae6f4] focus-within:border-[#6b21d6]">
                   {role === 'employer' ? (
                     <Building2 className="w-4 h-4 text-[#6e6b80]" />
                   ) : (
@@ -260,35 +214,35 @@ function LoginContent() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={role === 'employer' ? 'Company Name' : 'Full Name'}
-                    className="w-full text-[13px] outline-none"
+                    className="w-full text-[12.5px] outline-none"
                   />
                 </div>
-                <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-[#eae6f4] focus-within:border-[#6b21d6]">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-[#eae6f4] focus-within:border-[#6b21d6]">
                   <Phone className="w-4 h-4 text-[#6e6b80]" />
                   <input
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="Mobile Number (optional)"
-                    className="w-full text-[13px] outline-none"
+                    className="w-full text-[12.5px] outline-none"
                   />
                 </div>
               </>
             )}
 
-            <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-[#eae6f4] focus-within:border-[#6b21d6]">
-              <Phone className="w-4 h-4 text-[#6e6b80]" />
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-[#eae6f4] focus-within:border-[#6b21d6]">
+              <Mail className="w-4 h-4 text-[#6e6b80]" />
               <input
                 required
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email address"
-                className="w-full text-[13px] outline-none"
+                className="w-full text-[12.5px] outline-none"
               />
             </div>
 
             {(mode === 'signup' || !useOtpLogin) && (
-              <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-[#eae6f4] focus-within:border-[#6b21d6]">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-[#eae6f4] focus-within:border-[#6b21d6]">
                 <Lock className="w-4 h-4 text-[#6e6b80]" />
                 <input
                   required
@@ -297,7 +251,7 @@ function LoginContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password (min 6 characters)"
-                  className="w-full text-[13px] outline-none"
+                  className="w-full text-[12.5px] outline-none"
                 />
                 <button
                   type="button"
@@ -310,20 +264,20 @@ function LoginContent() {
             )}
 
             {otpSent && (
-              <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border-2 border-[#6b21d6] bg-[#faf8ff]">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-[#6b21d6] bg-[#faf8ff]">
                 <Lock className="w-4 h-4 text-[#6b21d6]" />
                 <input
                   required
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
                   placeholder="Enter 6-digit Email OTP"
-                  className="w-full text-[13px] font-bold tracking-widest outline-none bg-transparent"
+                  className="w-full text-[12.5px] font-bold tracking-widest outline-none bg-transparent"
                 />
               </div>
             )}
 
-            {mode === 'login' && role !== 'admin' && (
-              <div className="flex items-center justify-between text-[12px]">
+            {mode === 'login' && (
+              <div className="flex items-center justify-between text-[11.5px]">
                 <button
                   type="button"
                   onClick={() => {
@@ -342,7 +296,7 @@ function LoginContent() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-xl bg-[#6b21d6] hover:bg-[#4c1d95] disabled:opacity-60 text-white text-[13.5px] font-semibold transition cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-[#6b21d6] hover:bg-[#4c1d95] disabled:opacity-60 text-white text-[13px] font-semibold transition cursor-pointer"
             >
               {loading
                 ? 'Please wait...'
@@ -355,15 +309,6 @@ function LoginContent() {
                     : 'Send Email OTP'}
             </button>
           </form>
-
-          {mode === 'login' && (
-            <div className="mt-5 p-3 rounded-xl bg-[#f7f5fc] border border-[#eae6f4] text-[11.5px] text-[#6e6b80] space-y-1">
-              <p className="font-bold text-[#161326]">Seeded Test Accounts (after DB seed):</p>
-              <p>Candidate: <code>deepak@yopmail.com</code> / <code>password123</code></p>
-              <p>Employer: <code>hr@dleaftech.com</code> / <code>password123</code></p>
-              <p>Admin: <code>admin@jobscrafter.com</code> / <code>admin123</code></p>
-            </div>
-          )}
         </div>
       </div>
     </div>

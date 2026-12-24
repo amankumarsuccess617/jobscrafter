@@ -230,7 +230,9 @@ export const api = {
       missingSkills: string[];
     }>(`/jobs/${jobId}/my-match`),
 
-  // Public Shareable Portfolio (No Auth Required)
+  // Public Shareable Portfolio & Company Landing Page (No Auth Required)
   getPublicPortfolio: (username: string) =>
     request<Record<string, unknown>>(`/portfolio/${encodeURIComponent(username)}`),
+  getPublicCompany: (slug: string) =>
+    request<Record<string, unknown>>(`/company/${encodeURIComponent(slug)}`),
 };

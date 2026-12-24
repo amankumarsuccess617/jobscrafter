@@ -145,6 +145,12 @@ export const api = {
   // Applications
   getApplications: () => request<Array<Record<string, unknown>>>('/applications'),
 
+  rateCompany: (applicationId: string, rating: number, review?: string) =>
+    request<Record<string, unknown>>(`/applications/${applicationId}/rate-company`, {
+      method: 'POST',
+      body: JSON.stringify({ rating, review }),
+    }),
+
   updateApplicationStatus: (id: string, status: string) =>
     request<Record<string, unknown>>(`/applications/${id}/status`, {
       method: 'PATCH',

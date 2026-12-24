@@ -14,6 +14,7 @@ import {
   Share2,
   Check,
   Lock,
+  Star,
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -40,6 +41,14 @@ interface PublicCompany {
   avatarUrl?: string;
   location?: string;
   isVerified?: boolean;
+  avgRating?: number;
+  reviewCount?: number;
+  companyReviews?: Array<{
+    id: string;
+    rating: number;
+    review?: string;
+    candidate?: { name: string; roleTitle?: string };
+  }>;
   postedJobs?: PublicJob[];
 }
 
@@ -183,11 +192,43 @@ export default function PublicCompanyLandingPage() {
 
           <div className="bg-white rounded-2xl border border-[#eae6f4] p-5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#6b21d6]">
-              Hiring Stats
+              Hiring Stats &amp; Rating
             </p>
-            <p className="text-2xl font-extrabold text-[#161326] mt-1">{jobs.length}</p>
-            <p className="text-[12px] text-[#6e6b80]">Active Open Positions</p>
+            <div className="flex items-center justify-between mt-2">
+              <div>
+                <p className="text-2xl font-extrabold text-[#161326]">{jobs.length}</p>
+                <p className="text-[11.5px] text-[#6e6b80]">Active Openings</p>
+              </div>
+              <div className="text-right">
+                <p className="text-xl font-extrabold text-[#b45309] inline-flex items-center gap-1">
+                  <Star className="w-4 h-4 fill-current" />
+                  {company.avgRating ? company.avgRating.toFixed(1) : 'New'}
+                </p>
+                <p className="text-[11.5px] text-[#6e6b80]">
+                  {company.reviewCount || 0} Hired Reviews
+                </p>
+              </div>
+            </div>
           </div>
+
+          {company.companyReviews && company.companyReviews.length > 0 && (
+            <div className="bg-white rounded-2xl border border-[#eae6f4] p-5 space-y-2.5">
+              <h3 className="text-[13.5px] font-extrabold text-[#161326]">
+                Verified Hired Candidate Reviews
+              </h3>
+              {company.companyReviews.map((r) => (
+                <div key={r.id} className="pt-2 border-t border-[#f3eeff] text-[12px]">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-[#161326]">
+                      {r.candidate?.name || 'Verified Hire'}
+                    </span>
+                    <span className="text-[#f59e0b] font-bold">★ {r.rating}/5</span>
+                  </div>
+                  {r.review && <p className="text-[#4b4760] mt-0.5">{r.review}</p>}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="md:col-span-8">

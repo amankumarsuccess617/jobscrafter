@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -22,6 +22,8 @@ import {
   Settings,
   Globe,
   Megaphone,
+  Menu,
+  X,
 } from 'lucide-react';
 import { useStore } from '@/lib/store';
 
@@ -35,6 +37,7 @@ export function DashboardShell({
   const pathname = usePathname();
   const router = useRouter();
   const { user, authLoaded, logout, notifications, company, profile } = useStore();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const expectedRole =
@@ -112,7 +115,15 @@ export function DashboardShell({
     <div className="min-h-screen bg-[#f5f3fb] flex flex-col">
       {/* Compact Top Bar */}
       <header className="sticky top-0 z-30 h-13 bg-white border-b border-[#eae6f4] px-4 sm:px-6 flex items-center justify-between">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            className="md:hidden p-1.5 rounded-lg border border-[#eae6f4] text-[#4c1d95] cursor-pointer"
+            aria-label="Open navigation"
+          >
+            {mobileMenuOpen ? <X className="w-4.5 h-4.5" /> : <Menu className="w-4.5 h-4.5" />}
+          </button>
           <Link href={portal === 'employer' ? '/employer' : '/'} className="flex items-center">
             <img src="/images/logo.png" alt="Jobscrafter" className="h-6 w-auto" />
           </Link>
@@ -174,6 +185,41 @@ export function DashboardShell({
           </Link>
         </div>
       </header>
+
+      {/* Mobile Slide-Down Sidebar */}
+      {mobileMenuOpen && (
+        <div className="md:hidden bg-[#2b1168] text-white px-4 py-3 space-y-1 border-b border-white/10">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] ${
+                  active ? 'bg-[#7c3aed] font-bold' : 'text-white/85 hover:bg-white/10'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              logout();
+              router.push(portal === 'admin' ? '/admin/login' : '/login');
+            }}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] text-white/80 hover:bg-white/10"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Logout</span>
+          </button>
+        </div>
+      )}
 
       {/* Flush Sidebar + Compact Content */}
       <div className="flex flex-1">

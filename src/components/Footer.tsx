@@ -114,14 +114,20 @@ export function Footer({ portal = 'candidate' }: { portal?: 'candidate' | 'emplo
       </div>
 
       <div className="border-t border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-white/60">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-[11.5px] text-white/65">
           <p>© {new Date().getFullYear()} Jobscrafter. All rights reserved.</p>
-          <div className="flex items-center gap-4">
-            <Link href="/jobs" className="hover:text-white transition">
-              Verified Hiring Policy
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+            <Link href="/privacy-policy" className="hover:text-[#facc15] transition">
+              Privacy Policy
             </Link>
-            <Link href="/employer" className="hover:text-white transition">
-              Recruiter Terms
+            <Link href="/refund-policy" className="hover:text-[#facc15] transition">
+              Refund Policy
+            </Link>
+            <Link href="/account-deletion" className="hover:text-[#facc15] transition">
+              Account Deletion Policy
+            </Link>
+            <Link href="/data-protection" className="hover:text-[#facc15] transition">
+              Data Protection Policy
             </Link>
           </div>
         </div>

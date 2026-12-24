@@ -35,6 +35,11 @@ export default function JobDetailsPage() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [showScreening, setShowScreening] = useState(false);
   const [answers, setAnswers] = useState<string[]>([]);
+  const [resumeSource, setResumeSource] = useState<'jobscrafter' | 'uploaded'>('jobscrafter');
+  const [resumeFileUrl, setResumeFileUrl] = useState('');
+  const [resumeFileName, setResumeFileName] = useState('');
+  const [audioIntroUrl, setAudioIntroUrl] = useState('');
+  const [audioFileName, setAudioFileName] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const job = jobs.find((j) => j.id === id) || jobs[0];
@@ -79,15 +84,26 @@ export default function JobDetailsPage() {
       router.push('/employer/dashboard');
       return;
     }
-    if (screeningQuestions.length > 0) {
-      setAnswers(screeningQuestions.map(() => ''));
-      setShowScreening(true);
-      return;
-    }
-    setSubmitting(true);
-    await applyToJob(job);
-    setSubmitting(false);
-    setShowSuccess(true);
+    setAnswers(screeningQuestions.map(() => ''));
+    setShowScreening(true);
+  };
+
+  const handleResumeUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setResumeFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => setResumeFileUrl(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  };
+
+  const handleAudioUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAudioFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => setAudioIntroUrl(String(reader.result || ''));
+    reader.readAsDataURL(file);
   };
 
   const handleScreeningSubmit = async (e: React.FormEvent) => {
@@ -98,7 +114,12 @@ export default function JobDetailsPage() {
       answer: answers[i]?.trim() || 'Yes',
     }));
     try {
-      await api.applyJob(job.id, formatted);
+      await api.applyJob(job.id, {
+        screeningAnswers: formatted.length > 0 ? formatted : undefined,
+        resumeSource,
+        resumeFileUrl: resumeSource === 'uploaded' && resumeFileUrl ? resumeFileUrl : undefined,
+        audioIntroUrl: audioIntroUrl || undefined,
+      });
     } catch {
       // fallback sync via store
     }
@@ -280,11 +301,10 @@ export default function JobDetailsPage() {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="text-[15px] font-extrabold text-[#161326]">
-                  Quick Screening Questions
+                  Complete Your Application
                 </h3>
                 <p className="text-[11.5px] text-[#6e6b80]">
-                  Answer these questions for <strong>{job.title}</strong> to boost your shortlist
-                  chances.
+                  Attach your resume &amp; optional voice intro for <strong>{job.title}</strong>.
                 </p>
               </div>
               <button
@@ -296,7 +316,63 @@ export default function JobDetailsPage() {
               </button>
             </div>
 
-            <div className="space-y-3 max-h-[55vh] overflow-y-auto pr-1">
+            <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+              {/* Resume Attach Option */}
+              <div className="p-3 rounded-xl bg-[#f7f5fc] border border-[#eae6f4] space-y-2">
+                <p className="text-[11.5px] font-bold text-[#161326]">1. Attach Resume *</p>
+                <div className="grid grid-cols-2 gap-2 text-[11.5px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setResumeSource('jobscrafter')}
+                    className={`py-2 px-2 rounded-lg border cursor-pointer ${
+                      resumeSource === 'jobscrafter'
+                        ? 'border-[#6b21d6] bg-white text-[#5b1bc4]'
+                        : 'border-[#eae6f4] text-[#6e6b80]'
+                    }`}
+                  >
+                    Jobscrafter Resume ✓
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setResumeSource('uploaded')}
+                    className={`py-2 px-2 rounded-lg border cursor-pointer ${
+                      resumeSource === 'uploaded'
+                        ? 'border-[#6b21d6] bg-white text-[#5b1bc4]'
+                        : 'border-[#eae6f4] text-[#6e6b80]'
+                    }`}
+                  >
+                    Upload PDF / DOC
+                  </button>
+                </div>
+                {resumeSource === 'uploaded' && (
+                  <label className="block text-[11.5px] text-[#5b1bc4] font-semibold cursor-pointer underline">
+                    {resumeFileName || 'Choose Resume File (PDF / DOC)'}
+                    <input
+                      type="file"
+                      accept=".pdf,.doc,.docx"
+                      onChange={handleResumeUpload}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+              </div>
+
+              {/* Optional Audio Intro */}
+              <div className="p-3 rounded-xl bg-[#f0fdf4] border border-[#bbf7d0] space-y-1.5">
+                <p className="text-[11.5px] font-bold text-[#166534]">
+                  2. Voice Intro Audio (Optional — Stand out to HR!)
+                </p>
+                <label className="inline-block text-[11.5px] text-[#15803d] font-semibold cursor-pointer underline">
+                  {audioFileName || 'Attach 30-sec Audio Intro (MP3 / M4A / WAV)'}
+                  <input
+                    type="file"
+                    accept="audio/*"
+                    onChange={handleAudioUpload}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
               {screeningQuestions.map((q, idx) => (
                 <div key={idx}>
                   <label className="block text-[12px] font-semibold text-[#161326] mb-1">

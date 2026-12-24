@@ -21,6 +21,7 @@ import {
   Flag,
   Settings,
   Globe,
+  Megaphone,
 } from 'lucide-react';
 import { useStore } from '@/lib/store';
 
@@ -66,8 +67,9 @@ export function DashboardShell({
           { href: '/admin', label: 'Admin Dashboard', icon: LayoutDashboard },
           { href: '/admin/users', label: 'Users & Verification', icon: Users },
           { href: '/admin/jobs', label: 'Job Moderation', icon: ShieldCheck },
+          { href: '/admin/ads', label: 'Banner Ads & Marketing', icon: Megaphone },
           { href: '/admin/reports', label: 'Reports & Revenue', icon: Flag },
-          { href: '/admin/settings', label: 'Platform Settings', icon: Settings },
+          { href: '/admin/settings', label: 'Plans & Settings', icon: Settings },
         ]
       : portal === 'employer'
         ? [

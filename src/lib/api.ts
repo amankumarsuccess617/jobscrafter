@@ -105,12 +105,37 @@ export const api = {
   // Apply & Save
   applyJob: (
     id: string,
-    screeningAnswers?: Array<{ question: string; answer: string }>,
+    payload?: {
+      screeningAnswers?: Array<{ question: string; answer: string }>;
+      resumeSource?: 'jobscrafter' | 'uploaded';
+      resumeFileUrl?: string;
+      audioIntroUrl?: string;
+    },
   ) =>
     request<Record<string, unknown>>(`/jobs/${id}/apply`, {
       method: 'POST',
-      body: JSON.stringify(screeningAnswers ? { screeningAnswers } : {}),
+      body: JSON.stringify(payload || {}),
     }),
+
+  closeJob: (id: string, payload: { status: 'Hiring Done' | 'Closed'; hiringReview?: string; hiringRating?: number }) =>
+    request<Record<string, unknown>>(`/jobs/${id}/close`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getExportCsvUrl: (id: string) => `${API_BASE}/jobs/${id}/export-csv`,
+
+  getPlans: () =>
+    request<{
+      freeJobCreditsDefault: number;
+      plans: Array<{ id: string; name: string; price: number; credits: number; badge: string; features: string[] }>;
+    }>('/plans'),
+
+  getAds: (placement?: string) =>
+    request<Array<Record<string, unknown>>>(
+      placement ? `/ads?placement=${encodeURIComponent(placement)}` : '/ads',
+    ),
+  clickAd: (id: string) => request<{ clicks: number }>(`/ads/${id}/click`, { method: 'POST' }),
 
   toggleSaveJob: (id: string) =>
     request<{ saved: boolean; jobId: string }>(`/jobs/${id}/save`, { method: 'POST' }),
@@ -214,6 +239,24 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify(payload),
     }),
+  adminGetAds: () => request<Array<Record<string, unknown>>>('/admin/ads'),
+  adminCreateAd: (payload: Record<string, unknown>) =>
+    request<Record<string, unknown>>('/admin/ads', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminUpdateAd: (id: string, payload: Record<string, unknown>) =>
+    request<Record<string, unknown>>(`/admin/ads/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  adminDeleteAd: (id: string) =>
+    request<{ deleted: boolean }>(`/admin/ads/${id}`, { method: 'DELETE' }),
+  adminSendReminders: () =>
+    request<{ totalEmployers: number; noJobRemindersSent: number; upgradeRemindersSent: number }>(
+      '/admin/reminders/send',
+      { method: 'POST' },
+    ),
 
   // ATS Resume Scoring & Auto-Shortlisting
   atsRankJob: (jobId: string) =>

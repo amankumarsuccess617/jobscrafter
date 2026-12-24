@@ -14,6 +14,7 @@ import {
   Building2,
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
 import { useStore } from '@/lib/store';
 
 export default function JobDetailsPage() {
@@ -196,6 +197,7 @@ export default function JobDetailsPage() {
           </div>
         </div>
       )}
+      <Footer portal="candidate" />
     </div>
   );
 }

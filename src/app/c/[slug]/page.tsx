@@ -16,6 +16,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
 import { api } from '@/lib/api';
 
 interface PublicJob {
@@ -232,6 +233,7 @@ export default function PublicCompanyLandingPage() {
           </div>
         </div>
       </div>
+      <Footer portal="employer" />
     </div>
   );
 }

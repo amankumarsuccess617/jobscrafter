@@ -142,6 +142,18 @@ export default function AdminUsersPage() {
             </div>
             <button
               type="button"
+              onClick={async () => {
+                const res = await api.adminEnforceReverification();
+                setNotice(
+                  `Duplicate re-verification check complete. Auto-suspended: ${res.suspendedCount} overdue profile(s).`,
+                );
+              }}
+              className="px-3 py-1.5 rounded-xl bg-[#fef3c7] hover:bg-[#fde68a] text-[#b45309] text-[11.5px] font-semibold cursor-pointer transition"
+            >
+              Enforce Duplicate Auto-Suspend
+            </button>
+            <button
+              type="button"
               onClick={openCreate}
               className="px-3.5 py-1.5 rounded-xl bg-[#6b21d6] hover:bg-[#4c1d95] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition"
             >
@@ -211,19 +223,37 @@ export default function AdminUsersPage() {
                     </span>
                   </td>
                   <td className="py-2.5 px-3">
-                    {u.isSuspended ? (
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#fee2e2] text-[#dc2626] text-[10.5px] font-semibold">
-                        Suspended
-                      </span>
-                    ) : u.isVerified ? (
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#dcfce7] text-[#16a34a] text-[10.5px] font-semibold">
-                        Verified
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#fef3c7] text-[#d97706] text-[10.5px] font-semibold">
-                        Pending KYC
-                      </span>
-                    )}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {u.isVerified ? (
+                        <span className="px-2 py-0.5 rounded-full bg-[#dcfce7] text-[#16a34a] text-[10px] font-semibold">
+                          ✓ Verified
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-full bg-[#fef3c7] text-[#d97706] text-[10px] font-semibold">
+                          Pending KYC
+                        </span>
+                      )}
+                      <select
+                        value={
+                          String(
+                            (u as unknown as Record<string, unknown>).accountStatus ||
+                              (u.isSuspended ? 'SUSPENDED' : 'ACTIVE'),
+                          )
+                        }
+                        onChange={async (e) => {
+                          await api.adminSetCompanyStatus(u.id, e.target.value);
+                          setNotice(`Account status updated to ${e.target.value}`);
+                          window.location.reload();
+                        }}
+                        className="px-2 py-0.5 rounded-lg border border-[#eae6f4] text-[10.5px] font-semibold bg-white outline-none"
+                      >
+                        <option value="ACTIVE">ACTIVE</option>
+                        <option value="INACTIVE">INACTIVE</option>
+                        <option value="SUSPENDED">SUSPENDED</option>
+                        <option value="BANNED">BANNED</option>
+                        <option value="REVERIFICATION_REQUIRED">REVERIFY</option>
+                      </select>
+                    </div>
                   </td>
                   <td className="py-2.5 pl-3">
                     <div className="flex items-center justify-end gap-1">

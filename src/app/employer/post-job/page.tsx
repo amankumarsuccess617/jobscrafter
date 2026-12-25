@@ -1,20 +1,52 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, ArrowRight } from 'lucide-react';
 import { DashboardShell } from '@/components/DashboardShell';
 import { ScreeningQuestionBuilder } from '@/components/ScreeningQuestionBuilder';
 import { ScreeningQuestionItem } from '@/lib/hrContact';
 import { useStore } from '@/lib/store';
+import { api } from '@/lib/api';
 
 export default function PostJobPage() {
   const router = useRouter();
-  const { company, postJob } = useStore();
+  const { user, company, postJob } = useStore();
   const [step, setStep] = useState(0);
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('Accountant');
-  const [location, setLocation] = useState('Patna, Bihar');
+  const [companyType, setCompanyType] = useState('Private Limited');
+  const [category, setCategory] = useState('Accountant & Finance');
+  const [subCategory, setSubCategory] = useState('');
+  const [country, setCountry] = useState('India');
+  const [stateVal, setStateVal] = useState('Bihar');
+  const [district, setDistrict] = useState('Patna');
+  const [city, setCity] = useState('Patna');
+  const [pincode, setPincode] = useState('800001');
+  const [addressLine, setAddressLine] = useState('');
+  const [masterCats, setMasterCats] = useState<
+    Array<{ id: string; name: string; subCategories: string[] }>
+  >([]);
+  const [masterLocs, setMasterLocs] = useState<
+    Array<{ country: string; state: string; district: string; city: string; pincode?: string | null }>
+  >([]);
+
+  useEffect(() => {
+    const u = (user || {}) as unknown as Record<string, unknown>;
+    if (u.companyType) setCompanyType(String(u.companyType));
+    Promise.all([api.getMasterCategories(), api.getMasterLocations()])
+      .then(([cats, locs]) => {
+        setMasterCats(cats);
+        if (cats.length > 0) {
+          setCategory(cats[0].name);
+          setSubCategory(cats[0].subCategories[0] || '');
+        }
+        setMasterLocs(locs.locations || []);
+      })
+      .catch(() => {});
+  }, [user]);
+
+  const activeCatObj = masterCats.find((c) => c.name === category);
+  const location = [city, district, stateVal].filter(Boolean).join(', ');
   const [jobType, setJobType] = useState('Full-time');
   const [salary, setSalary] = useState('₹15,000 – ₹28,000 / month');
   const [experience, setExperience] = useState('1-3 Years');
@@ -34,14 +66,21 @@ export default function PostJobPage() {
     postJob({
       title: title.trim() || 'Untitled Job',
       company: company.name,
+      companyType,
       logoText: company.name.slice(0, 2).toUpperCase(),
       logoBg: '#2563EB',
       salary,
-      city: location.split(',')[0].trim() || 'Patna',
+      country,
+      state: stateVal,
+      district,
+      city: city || 'Patna',
+      pincode,
+      addressLine,
       location,
       jobType,
       experience,
       category,
+      subCategory,
       vacancies: Number(vacancies) || 5,
       status,
       description: [description],
@@ -110,34 +149,152 @@ export default function PostJobPage() {
               </div>
               <div>
                 <label className="block text-[11.5px] font-semibold text-[#4b4760] mb-1">
-                  Job Category *
+                  Company Entity Type * (No Individual)
+                </label>
+                <select
+                  value={companyType}
+                  onChange={(e) => setCompanyType(e.target.value)}
+                  className="w-full px-3 py-2 text-[12.5px] rounded-lg border border-[#eae6f4] bg-white font-semibold"
+                >
+                  {['Proprietorship', 'Private Limited', 'LLP', 'NGO'].map((ct) => (
+                    <option key={ct}>{ct}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11.5px] font-semibold text-[#4b4760] mb-1">
+                  Job Category * (Admin Managed)
                 </label>
                 <select
                   value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3 py-2 text-[12.5px] rounded-lg border border-[#eae6f4]"
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setCategory(next);
+                    const found = masterCats.find((c) => c.name === next);
+                    setSubCategory(found?.subCategories[0] || '');
+                  }}
+                  className="w-full px-3 py-2 text-[12.5px] rounded-lg border border-[#eae6f4] bg-white"
                 >
-                  {[
-                    'Accountant',
-                    'Back Office',
-                    'Delivery',
-                    'Sales',
-                    'Telecaller',
-                    'IT & Software',
-                    'Retail',
-                    'HR & Admin',
-                  ].map((c) => (
+                  {(masterCats.length > 0
+                    ? masterCats.map((c) => c.name)
+                    : ['Accountant & Finance', 'Back Office & Data Entry', 'Delivery & Logistics', 'Sales & Marketing', 'IT & Software']
+                  ).map((c) => (
                     <option key={c}>{c}</option>
                   ))}
                 </select>
               </div>
               <div>
                 <label className="block text-[11.5px] font-semibold text-[#4b4760] mb-1">
-                  Job Location *
+                  Sub-Category *
+                </label>
+                <select
+                  value={subCategory}
+                  onChange={(e) => setSubCategory(e.target.value)}
+                  className="w-full px-3 py-2 text-[12.5px] rounded-lg border border-[#eae6f4] bg-white"
+                >
+                  {(activeCatObj?.subCategories || ['General']).map((sc) => (
+                    <option key={sc}>{sc}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11.5px] font-semibold text-[#4b4760] mb-1">
+                  Country *
+                </label>
+                <select
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  className="w-full px-3 py-2 text-[12.5px] rounded-lg border border-[#eae6f4] bg-white"
+                >
+                  {Array.from(new Set(['India', ...masterLocs.map((l) => l.country)])).map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11.5px] font-semibold text-[#4b4760] mb-1">
+                  State *
+                </label>
+                <select
+                  value={stateVal}
+                  onChange={(e) => {
+                    const st = e.target.value;
+                    setStateVal(st);
+                    const first = masterLocs.find((l) => l.state === st);
+                    if (first) {
+                      setDistrict(first.district);
+                      setCity(first.city);
+                      if (first.pincode) setPincode(first.pincode);
+                    }
+                  }}
+                  className="w-full px-3 py-2 text-[12.5px] rounded-lg border border-[#eae6f4] bg-white"
+                >
+                  {Array.from(
+                    new Set([
+                      stateVal,
+                      ...masterLocs.filter((l) => l.country === country).map((l) => l.state),
+                    ]),
+                  ).map((st) => (
+                    <option key={st}>{st}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11.5px] font-semibold text-[#4b4760] mb-1">
+                  District *
+                </label>
+                <select
+                  value={district}
+                  onChange={(e) => {
+                    const d = e.target.value;
+                    setDistrict(d);
+                    const first = masterLocs.find((l) => l.state === stateVal && l.district === d);
+                    if (first) {
+                      setCity(first.city);
+                      if (first.pincode) setPincode(first.pincode);
+                    }
+                  }}
+                  className="w-full px-3 py-2 text-[12.5px] rounded-lg border border-[#eae6f4] bg-white"
+                >
+                  {Array.from(
+                    new Set([
+                      district,
+                      ...masterLocs.filter((l) => l.state === stateVal).map((l) => l.district),
+                    ]),
+                  ).map((d) => (
+                    <option key={d}>{d}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11.5px] font-semibold text-[#4b4760] mb-1">
+                  City *
                 </label>
                 <input
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="w-full px-3 py-2 text-[12.5px] rounded-lg border border-[#eae6f4]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11.5px] font-semibold text-[#4b4760] mb-1">
+                  Pin Code
+                </label>
+                <input
+                  value={pincode}
+                  onChange={(e) => setPincode(e.target.value)}
+                  placeholder="800001"
+                  className="w-full px-3 py-2 text-[12.5px] rounded-lg border border-[#eae6f4]"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-[11.5px] font-semibold text-[#4b4760] mb-1">
+                  Full Job Street / Landmark Address
+                </label>
+                <input
+                  value={addressLine}
+                  onChange={(e) => setAddressLine(e.target.value)}
+                  placeholder="e.g. Fraser Road, Near Dakbunglow Chauraha"
                   className="w-full px-3 py-2 text-[12.5px] rounded-lg border border-[#eae6f4]"
                 />
               </div>

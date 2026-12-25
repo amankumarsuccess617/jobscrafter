@@ -13,6 +13,8 @@ import {
   EyeOff,
   Building2,
   Save,
+  BadgeCheck,
+  FileCheck2,
 } from 'lucide-react';
 import { DashboardShell } from '@/components/DashboardShell';
 import { useStore } from '@/lib/store';
@@ -47,6 +49,20 @@ function compressImage(file: File): Promise<string> {
 export default function CompanyProfilePage() {
   const { user, company, updateCompany } = useStore();
   const [name, setName] = useState(company.name);
+  const [companyType, setCompanyType] = useState('Private Limited');
+  const [kycDocType, setKycDocType] = useState('GST Certificate');
+  const [kycDocNumber, setKycDocNumber] = useState('');
+  const [kycDocUrl, setKycDocUrl] = useState('');
+  const [kycFileName, setKycFileName] = useState('');
+  const [country, setCountry] = useState('India');
+  const [stateVal, setStateVal] = useState('Bihar');
+  const [district, setDistrict] = useState('Patna');
+  const [city, setCity] = useState('Patna');
+  const [pincode, setPincode] = useState('');
+  const [addressLine, setAddressLine] = useState('');
+  const [masterLocs, setMasterLocs] = useState<
+    Array<{ country: string; state: string; district: string; city: string; pincode?: string | null }>
+  >([]);
   const [slug, setSlug] = useState('');
   const [isPublic, setIsPublic] = useState(true);
   const [industry, setIndustry] = useState(company.industry);
@@ -60,9 +76,26 @@ export default function CompanyProfilePage() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    api
+      .getMasterLocations()
+      .then((res) => setMasterLocs(res.locations || []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     if (!user) return;
     const u = user as unknown as Record<string, unknown>;
     setName(String(u.companyName || company.name || user.name || ''));
+    setCompanyType(String(u.companyType || 'Private Limited'));
+    setKycDocType(String(u.kycDocType || 'GST Certificate'));
+    setKycDocNumber(String(u.kycDocNumber || ''));
+    setKycDocUrl(String(u.kycDocUrl || ''));
+    setCountry(String(u.country || 'India'));
+    setStateVal(String(u.state || 'Bihar'));
+    setDistrict(String(u.district || 'Patna'));
+    setCity(String(u.city || 'Patna'));
+    setPincode(String(u.pincode || ''));
+    setAddressLine(String(u.addressLine || ''));
     const defaultSlug = String(u.companySlug || '')
       || String(u.companyName || user.name || 'company')
         .toLowerCase()
@@ -109,6 +142,15 @@ export default function CompanyProfilePage() {
     }
   };
 
+  const handleKycUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setKycFileName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => setKycDocUrl(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -119,19 +161,30 @@ export default function CompanyProfilePage() {
         .toLowerCase()
         .replace(/[^a-z0-9-_]/g, '');
       setSlug(cleanSlug);
+      const composedLoc = [city, district, stateVal].filter(Boolean).join(', ') || location;
       await api.updateProfile({
         companyName: name,
+        companyType,
+        kycDocType,
+        kycDocNumber,
+        kycDocUrl: kycDocUrl || null,
+        country,
+        state: stateVal,
+        district,
+        city,
+        pincode,
+        addressLine,
         companySlug: cleanSlug,
         isPublicCompany: isPublic,
         companySize,
         companyIndustry: industry,
         companyWebsite: website,
-        location,
+        location: composedLoc,
         companyAbout: about,
         avatarUrl: logoUrl || null,
       });
-      updateCompany({ name, industry, website, location, about });
-      setNotice('Company profile & public landing page saved!');
+      updateCompany({ name, industry, website, location: composedLoc, about });
+      setNotice('Company profile, KYC details & address saved!');
     } catch (err) {
       setNotice(err instanceof Error ? err.message : 'Failed to save changes');
     } finally {
@@ -221,9 +274,16 @@ export default function CompanyProfilePage() {
                 </div>
               )}
               <div>
-                <h2 className="text-[15px] font-extrabold text-[#161326]">{name || 'Your Company'}</h2>
+                <h2 className="text-[15px] font-bold text-[#161326] flex items-center gap-1.5">
+                  {name || 'Your Company'}
+                  {Boolean((user as unknown as Record<string, unknown>)?.isVerified) && (
+                    <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-[#e0f2fe] text-[#0284c7] text-[10.5px] font-bold">
+                      <BadgeCheck className="w-3.5 h-3.5" /> Verified
+                    </span>
+                  )}
+                </h2>
                 <p className="text-[12px] text-[#6e6b80] flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5" /> {location}
+                  <MapPin className="w-3.5 h-3.5" /> {city}, {stateVal}, {country}
                 </p>
               </div>
             </div>
@@ -292,13 +352,181 @@ export default function CompanyProfilePage() {
             </div>
             <div>
               <label className="block text-[11.5px] font-semibold text-[#6e6b80] mb-1">
-                Headquarters Location
+                Company Entity Type * (Individual Not Allowed)
+              </label>
+              <select
+                required
+                value={companyType}
+                onChange={(e) => setCompanyType(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-[#eae6f4] bg-white font-semibold"
+              >
+                <option value="Proprietorship">Proprietorship</option>
+                <option value="Private Limited">Private Limited</option>
+                <option value="LLP">LLP</option>
+                <option value="NGO">NGO</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11.5px] font-semibold text-[#6e6b80] mb-1">
+                Country *
+              </label>
+              <select
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-[#eae6f4] bg-white"
+              >
+                {Array.from(new Set(['India', ...masterLocs.map((l) => l.country)])).map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11.5px] font-semibold text-[#6e6b80] mb-1">
+                State *
+              </label>
+              <select
+                value={stateVal}
+                onChange={(e) => {
+                  const st = e.target.value;
+                  setStateVal(st);
+                  const first = masterLocs.find((l) => l.state === st);
+                  if (first) {
+                    setDistrict(first.district);
+                    setCity(first.city);
+                    if (first.pincode) setPincode(first.pincode);
+                  }
+                }}
+                className="w-full px-3 py-2 rounded-lg border border-[#eae6f4] bg-white"
+              >
+                {Array.from(
+                  new Set([
+                    stateVal,
+                    ...masterLocs.filter((l) => l.country === country).map((l) => l.state),
+                  ]),
+                )
+                  .filter(Boolean)
+                  .map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11.5px] font-semibold text-[#6e6b80] mb-1">
+                District *
+              </label>
+              <select
+                value={district}
+                onChange={(e) => {
+                  const d = e.target.value;
+                  setDistrict(d);
+                  const first = masterLocs.find((l) => l.state === stateVal && l.district === d);
+                  if (first) {
+                    setCity(first.city);
+                    if (first.pincode) setPincode(first.pincode);
+                  }
+                }}
+                className="w-full px-3 py-2 rounded-lg border border-[#eae6f4] bg-white"
+              >
+                {Array.from(
+                  new Set([
+                    district,
+                    ...masterLocs.filter((l) => l.state === stateVal).map((l) => l.district),
+                  ]),
+                )
+                  .filter(Boolean)
+                  .map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11.5px] font-semibold text-[#6e6b80] mb-1">
+                City *
               </label>
               <input
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-[#eae6f4]"
               />
+            </div>
+            <div>
+              <label className="block text-[11.5px] font-semibold text-[#6e6b80] mb-1">
+                Pin Code
+              </label>
+              <input
+                value={pincode}
+                onChange={(e) => setPincode(e.target.value)}
+                placeholder="800001"
+                className="w-full px-3 py-2 rounded-lg border border-[#eae6f4]"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-[11.5px] font-semibold text-[#6e6b80] mb-1">
+                Full Street / Office Address
+              </label>
+              <input
+                value={addressLine}
+                onChange={(e) => setAddressLine(e.target.value)}
+                placeholder="Building, Floor, Road / Landmark"
+                className="w-full px-3 py-2 rounded-lg border border-[#eae6f4]"
+              />
+            </div>
+
+            {/* KYC Verification Documents */}
+            <div className="sm:col-span-2 p-3.5 rounded-xl bg-[#faf8ff] border border-[#e3dbf5] grid sm:grid-cols-3 gap-3">
+              <div className="sm:col-span-3 flex items-center gap-1.5 text-[12px] font-bold text-[#4c1d95]">
+                <FileCheck2 className="w-4 h-4" /> Company KYC Verification (Required for Verified Blue Tick)
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-[#6e6b80] mb-1">
+                  Document Type
+                </label>
+                <select
+                  value={kycDocType}
+                  onChange={(e) => setKycDocType(e.target.value)}
+                  className="w-full px-2.5 py-2 rounded-lg border border-[#eae6f4] bg-white"
+                >
+                  <option value="GST Certificate">GST Certificate</option>
+                  <option value="CIN / Incorporation">CIN / Incorporation</option>
+                  <option value="MSME / Udyam">MSME / Udyam</option>
+                  <option value="Company PAN">Company PAN</option>
+                  <option value="NGO Registration">NGO Registration</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-[#6e6b80] mb-1">
+                  Document Number *
+                </label>
+                <input
+                  value={kycDocNumber}
+                  onChange={(e) => setKycDocNumber(e.target.value)}
+                  placeholder="e.g. 10AABCU9603R1ZM"
+                  className="w-full px-2.5 py-2 rounded-lg border border-[#eae6f4] bg-white font-semibold"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-[#6e6b80] mb-1">
+                  Upload Document (PDF / Image)
+                </label>
+                <label className="w-full px-2.5 py-2 rounded-lg border border-dashed border-[#6b21d6] bg-white text-[#6b21d6] font-semibold text-[11.5px] flex items-center justify-center gap-1.5 cursor-pointer truncate">
+                  <Upload className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">
+                    {kycFileName || (kycDocUrl ? 'Document Uploaded ✓' : 'Choose File')}
+                  </span>
+                  <input
+                    type="file"
+                    accept=".pdf,image/*"
+                    onChange={handleKycUpload}
+                    className="hidden"
+                  />
+                </label>
+              </div>
             </div>
             <div className="sm:col-span-2">
               <label className="block text-[11.5px] font-semibold text-[#6e6b80] mb-1">

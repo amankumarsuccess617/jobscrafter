@@ -302,4 +302,113 @@ export const api = {
     request<Record<string, unknown>>(`/portfolio/${encodeURIComponent(username)}`),
   getPublicCompany: (slug: string) =>
     request<Record<string, unknown>>(`/company/${encodeURIComponent(slug)}`),
+
+  // Public Masters (Categories + Sub-Categories & Hierarchical Locations)
+  getMasterCategories: () =>
+    request<Array<{ id: string; name: string; subCategories: string[]; isActive: boolean }>>(
+      '/masters/categories',
+    ),
+  getMasterLocations: () =>
+    request<{
+      locations: Array<{
+        id: string;
+        country: string;
+        state: string;
+        district: string;
+        city: string;
+        pincode?: string | null;
+      }>;
+      countries: string[];
+      states: string[];
+      cities: string[];
+    }>('/masters/locations'),
+
+  // Admin Masters CRUD
+  adminGetCategories: () =>
+    request<Array<{ id: string; name: string; subCategories: string[]; isActive: boolean }>>(
+      '/admin/categories',
+    ),
+  adminCreateCategory: (payload: { name: string; subCategories: string[] }) =>
+    request<Record<string, unknown>>('/admin/categories', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminUpdateCategory: (id: string, payload: Record<string, unknown>) =>
+    request<Record<string, unknown>>(`/admin/categories/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  adminDeleteCategory: (id: string) =>
+    request<{ deleted: boolean }>(`/admin/categories/${id}`, { method: 'DELETE' }),
+  adminGetLocations: () =>
+    request<
+      Array<{
+        id: string;
+        country: string;
+        state: string;
+        district: string;
+        city: string;
+        pincode?: string | null;
+      }>
+    >('/admin/locations'),
+  adminCreateLocation: (payload: {
+    country: string;
+    state: string;
+    district: string;
+    city: string;
+    pincode?: string;
+  }) =>
+    request<Record<string, unknown>>('/admin/locations', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminDeleteLocation: (id: string) =>
+    request<{ deleted: boolean }>(`/admin/locations/${id}`, { method: 'DELETE' }),
+
+  // Admin Team (Sub-Admin, Manager, Sales, Marketing) + Password Change
+  adminGetTeam: () => request<Array<Record<string, unknown>>>('/admin/team'),
+  adminCreateTeam: (payload: Record<string, unknown>) =>
+    request<Record<string, unknown>>('/admin/team', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminUpdateTeam: (id: string, payload: Record<string, unknown>) =>
+    request<Record<string, unknown>>(`/admin/team/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  adminChangeTeamPassword: (id: string, password: string) =>
+    request<{ updated: boolean }>(`/admin/team/${id}/password`, {
+      method: 'PATCH',
+      body: JSON.stringify({ password }),
+    }),
+  adminDeleteTeam: (id: string) =>
+    request<{ deleted: boolean }>(`/admin/team/${id}`, { method: 'DELETE' }),
+
+  // Sales Timed Employer Offers (with Countdown Timer)
+  adminGetOffers: () => request<Array<Record<string, unknown>>>('/admin/offers'),
+  adminCreateOffer: (payload: Record<string, unknown>) =>
+    request<Record<string, unknown>>('/admin/offers', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminDeleteOffer: (id: string) =>
+    request<{ deleted: boolean }>(`/admin/offers/${id}`, { method: 'DELETE' }),
+  getEmployerOffers: () => request<Array<Record<string, unknown>>>('/employer/offers'),
+  claimEmployerOffer: (id: string) =>
+    request<{ claimed: boolean; creditsAdded: number; discountPercent: number }>(
+      `/employer/offers/${id}/claim`,
+      { method: 'POST' },
+    ),
+
+  // Company Status (ACTIVE / INACTIVE / SUSPENDED / BANNED) & Duplicate Auto-Suspend
+  adminSetCompanyStatus: (id: string, accountStatus: string, isVerified?: boolean) =>
+    request<Record<string, unknown>>(`/admin/companies/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ accountStatus, ...(isVerified !== undefined ? { isVerified } : {}) }),
+    }),
+  adminEnforceReverification: () =>
+    request<{ suspendedCount: number }>('/admin/companies/enforce-reverification', {
+      method: 'POST',
+    }),
 };

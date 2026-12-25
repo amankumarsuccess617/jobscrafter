@@ -13,6 +13,9 @@ export default function AdminSettingsPage() {
   const [starterPlanPrice, setStarterPlanPrice] = useState(249);
   const [growthPlanPrice, setGrowthPlanPrice] = useState(699);
   const [enterprisePlanPrice, setEnterprisePlanPrice] = useState(1499);
+  const [starterJobLimit, setStarterJobLimit] = useState(5);
+  const [growthJobLimit, setGrowthJobLimit] = useState(15);
+  const [enterpriseJobLimit, setEnterpriseJobLimit] = useState(50);
   const [freeJobCreditsDefault, setFreeJobCreditsDefault] = useState(2);
   const [saving, setSaving] = useState(false);
   const [sendingReminders, setSendingReminders] = useState(false);
@@ -29,6 +32,9 @@ export default function AdminSettingsPage() {
         if (s.starterPlanPrice) setStarterPlanPrice(Number(s.starterPlanPrice));
         if (s.growthPlanPrice) setGrowthPlanPrice(Number(s.growthPlanPrice));
         if (s.enterprisePlanPrice) setEnterprisePlanPrice(Number(s.enterprisePlanPrice));
+        if (s.starterJobLimit) setStarterJobLimit(Number(s.starterJobLimit));
+        if (s.growthJobLimit) setGrowthJobLimit(Number(s.growthJobLimit));
+        if (s.enterpriseJobLimit) setEnterpriseJobLimit(Number(s.enterpriseJobLimit));
         if (s.freeJobCreditsDefault !== undefined) {
           setFreeJobCreditsDefault(Number(s.freeJobCreditsDefault));
         }
@@ -49,6 +55,9 @@ export default function AdminSettingsPage() {
         starterPlanPrice,
         growthPlanPrice,
         enterprisePlanPrice,
+        starterJobLimit,
+        growthJobLimit,
+        enterpriseJobLimit,
         freeJobCreditsDefault,
       });
       setNotice('Platform settings & live plan pricing updated!');
@@ -140,39 +149,72 @@ export default function AdminSettingsPage() {
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#6e6b80] mb-1">
-                  Starter Plan (₹) — 5 Paid Jobs
+                  Starter Plan (₹) &amp; Job Limit
                 </label>
-                <input
-                  type="number"
-                  min={99}
-                  value={starterPlanPrice}
-                  onChange={(e) => setStarterPlanPrice(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg border border-[#eae6f4] font-bold"
-                />
+                <div className="grid grid-cols-2 gap-1.5">
+                  <input
+                    type="number"
+                    min={99}
+                    value={starterPlanPrice}
+                    onChange={(e) => setStarterPlanPrice(Number(e.target.value))}
+                    className="w-full px-2.5 py-2 rounded-lg border border-[#eae6f4] font-bold"
+                    title="Price in ₹"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    value={starterJobLimit}
+                    onChange={(e) => setStarterJobLimit(Number(e.target.value))}
+                    className="w-full px-2.5 py-2 rounded-lg border border-[#eae6f4] font-bold text-[#6b21d6]"
+                    title="Max Jobs Allowed"
+                  />
+                </div>
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#6e6b80] mb-1">
-                  Growth Plan (₹) — 15 Paid Jobs
+                  Growth Plan (₹) &amp; Job Limit
                 </label>
-                <input
-                  type="number"
-                  min={199}
-                  value={growthPlanPrice}
-                  onChange={(e) => setGrowthPlanPrice(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg border border-[#eae6f4] font-bold"
-                />
+                <div className="grid grid-cols-2 gap-1.5">
+                  <input
+                    type="number"
+                    min={199}
+                    value={growthPlanPrice}
+                    onChange={(e) => setGrowthPlanPrice(Number(e.target.value))}
+                    className="w-full px-2.5 py-2 rounded-lg border border-[#eae6f4] font-bold"
+                    title="Price in ₹"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    value={growthJobLimit}
+                    onChange={(e) => setGrowthJobLimit(Number(e.target.value))}
+                    className="w-full px-2.5 py-2 rounded-lg border border-[#eae6f4] font-bold text-[#6b21d6]"
+                    title="Max Jobs Allowed"
+                  />
+                </div>
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-[#6e6b80] mb-1">
-                  Enterprise Plan (₹) — 50 Paid Jobs
+                  Enterprise Plan (₹) &amp; Job Limit
                 </label>
-                <input
-                  type="number"
-                  min={499}
-                  value={enterprisePlanPrice}
-                  onChange={(e) => setEnterprisePlanPrice(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg border border-[#eae6f4] font-bold"
-                />
+                <div className="grid grid-cols-2 gap-1.5">
+                  <input
+                    type="number"
+                    min={499}
+                    value={enterprisePlanPrice}
+                    onChange={(e) => setEnterprisePlanPrice(Number(e.target.value))}
+                    className="w-full px-2.5 py-2 rounded-lg border border-[#eae6f4] font-bold"
+                    title="Price in ₹"
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    value={enterpriseJobLimit}
+                    onChange={(e) => setEnterpriseJobLimit(Number(e.target.value))}
+                    className="w-full px-2.5 py-2 rounded-lg border border-[#eae6f4] font-bold text-[#6b21d6]"
+                    title="Max Jobs Allowed"
+                  />
+                </div>
               </div>
             </div>
           </div>

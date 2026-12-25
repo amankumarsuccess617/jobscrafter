@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -16,6 +16,7 @@ import {
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { useStore } from '@/lib/store';
+import { api } from '@/lib/api';
 
 function JobsContent() {
   const params = useSearchParams();
@@ -23,11 +24,29 @@ function JobsContent() {
 
   const [query, setQuery] = useState(params.get('q') || '');
   const [city, setCity] = useState(params.get('city') || '');
+  const [masterCities, setMasterCities] = useState<string[]>([
+    'Patna',
+    'Gaya',
+    'Muzaffarpur',
+    'New Delhi',
+    'Noida',
+    'Mumbai',
+    'Bengaluru',
+  ]);
   const [experience, setExperience] = useState('');
   const [jobType, setJobType] = useState('');
   const [minSalary, setMinSalary] = useState<number>(0);
   const [sortBy, setSortBy] = useState<'newest' | 'salary'>('newest');
   const [showFilterModal, setShowFilterModal] = useState(false);
+
+  useEffect(() => {
+    api
+      .getMasterLocations()
+      .then((res) => {
+        if (res.cities && res.cities.length > 0) setMasterCities(res.cities);
+      })
+      .catch(() => {});
+  }, []);
 
   const extractMinSalary = (sal: string) => {
     const m = sal.replace(/,/g, '').match(/\d{4,6}/);
@@ -74,24 +93,41 @@ function JobsContent() {
       <Navbar portal="candidate" />
 
       <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex-1">
-        {/* Compact Search Input */}
-        <div className="bg-white rounded-2xl border border-[#eae6f4] p-2 shadow-xs flex items-center gap-2">
-          <Search className="w-4 h-4 text-[#6e6b80] ml-2 shrink-0" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search job title, company, or role..."
-            className="flex-1 min-w-0 py-1.5 text-[13px] text-[#161326] outline-none"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              className="p-1 text-[#6e6b80] cursor-pointer"
+        {/* Candidate City-First Selector + Search Bar */}
+        <div className="bg-white rounded-2xl border border-[#eae6f4] p-2 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#f5f2fc] border border-[#e6def8] shrink-0">
+            <MapPin className="w-4 h-4 text-[#6b21d6] shrink-0" />
+            <select
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              className="text-[12.5px] font-semibold text-[#161326] bg-transparent outline-none cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
+              <option value="">All Cities (Select City First)</option>
+              {masterCities.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-center gap-2 flex-1 min-w-0 px-1">
+            <Search className="w-4 h-4 text-[#6e6b80] shrink-0" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search job title, company, or role..."
+              className="flex-1 min-w-0 py-1.5 text-[13px] text-[#161326] outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="p-1 text-[#6e6b80] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Sleek Horizontal Scrollable Pill Filter Strip (Exact Apna-Style Mobile UX) */}

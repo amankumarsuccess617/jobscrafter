@@ -24,6 +24,8 @@ import {
   Megaphone,
   Menu,
   X,
+  UserCog,
+  Layers,
 } from 'lucide-react';
 import { useStore } from '@/lib/store';
 
@@ -68,8 +70,10 @@ export function DashboardShell({
     portal === 'admin'
       ? [
           { href: '/admin', label: 'Admin Dashboard', icon: LayoutDashboard },
-          { href: '/admin/users', label: 'Users & Verification', icon: Users },
+          { href: '/admin/users', label: 'Users & Companies', icon: Users },
           { href: '/admin/jobs', label: 'Job Moderation', icon: ShieldCheck },
+          { href: '/admin/team', label: 'Team & Sales Offers', icon: UserCog },
+          { href: '/admin/masters', label: 'Categories & Locations', icon: Layers },
           { href: '/admin/ads', label: 'Banner Ads & Marketing', icon: Megaphone },
           { href: '/admin/reports', label: 'Reports & Revenue', icon: Flag },
           { href: '/admin/settings', label: 'Plans & Settings', icon: Settings },

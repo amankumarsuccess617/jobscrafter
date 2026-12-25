@@ -16,6 +16,7 @@ import {
   MessageCircle,
   ClipboardList,
   X,
+  BadgeCheck,
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -177,6 +178,14 @@ export default function JobDetailsPage() {
                 <h1 className="text-lg font-extrabold text-[#161326]">{job.title}</h1>
                 <p className="text-[13px] text-[#6e6b80] flex items-center gap-1.5">
                   <Building2 className="w-3.5 h-3.5" /> {job.company}
+                  {Boolean(
+                    (job as unknown as { employer?: { isVerified?: boolean } }).employer
+                      ?.isVerified,
+                  ) && (
+                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#e0f2fe] text-[#0284c7] text-[10.5px] font-bold">
+                      <BadgeCheck className="w-3 h-3" /> Verified
+                    </span>
+                  )}
                 </p>
                 <div className="flex flex-wrap items-center gap-3.5 mt-2 text-[12px] text-[#4b4760]">
                   <span className="flex items-center gap-1 font-semibold text-[#161326]">

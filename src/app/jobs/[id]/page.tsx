@@ -127,6 +127,8 @@ export default function JobDetailsPage() {
     setSubmitting(false);
     setShowScreening(false);
     setShowSuccess(true);
+    // Automatically open Employer's WhatsApp with candidate's full details pre-filled
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleCallHr = () => {

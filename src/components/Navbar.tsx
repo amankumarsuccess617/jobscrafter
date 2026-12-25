@@ -34,6 +34,7 @@ export function Navbar({ portal = 'candidate' }: { portal?: 'candidate' | 'emplo
       ]
     : [
         { href: '/jobs', label: 'Find Jobs' },
+        { href: '/blog', label: 'Blog' },
         { href: '/employer', label: 'For Employers' },
         {
           href: user ? '/resume-builder' : '/login?next=/resume-builder',

@@ -411,4 +411,25 @@ export const api = {
     request<{ suspendedCount: number }>('/admin/companies/enforce-reverification', {
       method: 'POST',
     }),
+
+  // Blog CMS (Public + Admin)
+  getBlogs: (category?: string) =>
+    request<Array<Record<string, unknown>>>(
+      category && category !== 'All' ? `/blogs?category=${encodeURIComponent(category)}` : '/blogs',
+    ),
+  getBlogBySlug: (slug: string) =>
+    request<Record<string, unknown>>(`/blogs/${encodeURIComponent(slug)}`),
+  adminGetBlogs: () => request<Array<Record<string, unknown>>>('/admin/blogs'),
+  adminCreateBlog: (payload: Record<string, unknown>) =>
+    request<Record<string, unknown>>('/admin/blogs', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminUpdateBlog: (id: string, payload: Record<string, unknown>) =>
+    request<Record<string, unknown>>(`/admin/blogs/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  adminDeleteBlog: (id: string) =>
+    request<{ deleted: boolean }>(`/admin/blogs/${id}`, { method: 'DELETE' }),
 };

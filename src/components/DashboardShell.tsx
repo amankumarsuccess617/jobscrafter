@@ -74,6 +74,7 @@ export function DashboardShell({
           { href: '/admin/jobs', label: 'Job Moderation', icon: ShieldCheck },
           { href: '/admin/team', label: 'Team & Sales Offers', icon: UserCog },
           { href: '/admin/masters', label: 'Categories & Locations', icon: Layers },
+          { href: '/admin/blogs', label: 'Blog & Articles', icon: FileText },
           { href: '/admin/ads', label: 'Banner Ads & Marketing', icon: Megaphone },
           { href: '/admin/reports', label: 'Reports & Revenue', icon: Flag },
           { href: '/admin/settings', label: 'Plans & Settings', icon: Settings },

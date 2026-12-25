@@ -52,6 +52,11 @@ export function Footer({ portal = 'candidate' }: { portal?: 'candidate' | 'emplo
               </Link>
             </li>
             <li>
+              <Link href="/blog" className="hover:text-[#facc15] transition">
+                Career Blog &amp; Guides
+              </Link>
+            </li>
+            <li>
               <Link href="/login?mode=signup" className="hover:text-[#facc15] transition">
                 Candidate Sign Up
               </Link>
@@ -115,8 +120,20 @@ export function Footer({ portal = 'candidate' }: { portal?: 'candidate' | 'emplo
 
       <div className="border-t border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-[11.5px] text-white/65">
-          <p>© {new Date().getFullYear()} Jobscrafter. All rights reserved.</p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <p>© {new Date().getFullYear()} Jobscrafter. All rights reserved.</p>
+            <span className="text-white/35">•</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[#facc15] text-[11px] font-semibold">
+              Product of Dleaftech
+            </span>
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+            <Link href="/blog" className="hover:text-[#facc15] transition">
+              Blog
+            </Link>
+            <Link href="/sitemap.xml" className="hover:text-[#facc15] transition">
+              Sitemap
+            </Link>
             <Link href="/privacy-policy" className="hover:text-[#facc15] transition">
               Privacy Policy
             </Link>

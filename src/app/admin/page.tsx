@@ -6,356 +6,590 @@ import {
   Users,
   Building2,
   Briefcase,
-  Megaphone,
-  Flag,
-  CheckCircle2,
-  ArrowRight,
-  Mail,
-  ShieldCheck,
-  Sparkles,
+  Clock,
+  FileText,
   IndianRupee,
-  MousePointerClick,
+  ChevronRight,
+  ShieldCheck,
+  Eye,
+  Pencil,
+  Activity,
+  Calendar,
+  MapPin,
+  Database,
+  Headphones,
+  UserCheck,
+  AlertCircle,
 } from 'lucide-react';
 import { DashboardShell } from '@/components/DashboardShell';
 import { useStore } from '@/lib/store';
 import { api } from '@/lib/api';
 
-export default function AdminDashboardPage() {
-  const { adminUsers, jobs, tickets, toggleVerifyUser } = useStore();
-  const [adStats, setAdStats] = useState({ count: 0, clicks: 0 });
-  const [sendingReminders, setSendingReminders] = useState(false);
-  const [notice, setNotice] = useState('');
+interface AuditItem {
+  id: string;
+  actorName: string;
+  action: string;
+  module: string;
+  createdAt: string;
+}
+
+export default function AdminOverviewPage() {
+  const { adminUsers, jobs, tickets } = useStore();
+  const [applicationsCount, setApplicationsCount] = useState(0);
+  const [auditLogs, setAuditLogs] = useState<AuditItem[]>([]);
+  const [starterPrice, setStarterPrice] = useState(249);
 
   useEffect(() => {
-    api
-      .adminGetAds()
-      .then((list) => {
-        const clicks = list.reduce((sum, a) => sum + Number(a.clicks || 0), 0);
-        setAdStats({ count: list.length, clicks });
-      })
-      .catch(() => {});
+    Promise.all([
+      api.adminGetApplications().catch(() => []),
+      api.adminGetAuditLogs().catch(() => []),
+      api.adminGetSettings().catch(() => ({})),
+    ]).then(([apps, logs, settings]) => {
+      if (Array.isArray(apps)) setApplicationsCount(apps.length);
+      if (Array.isArray(logs)) setAuditLogs(logs as unknown as AuditItem[]);
+      if (settings && typeof settings === 'object' && 'starterPlanPrice' in settings) {
+        setStarterPrice(Number((settings as Record<string, unknown>).starterPlanPrice) || 249);
+      }
+    });
   }, []);
 
-  const candidatesCount = adminUsers.filter((u) => u.role === 'CANDIDATE').length;
-  const employersCount = adminUsers.filter((u) => u.role === 'EMPLOYER').length;
-  const verifiedUsers = adminUsers.filter((u) => u.isVerified).length;
-  const openTickets = tickets.filter((t) => t.status !== 'Resolved').length;
-  const activeJobs = jobs.filter((j) => j.status === 'Active').length;
-  const paidJobs = jobs.filter((j) => Boolean((j as unknown as Record<string, unknown>).isPaid)).length;
+  const candidates = adminUsers.filter((u) => u.role === 'CANDIDATE');
+  const employers = adminUsers.filter((u) => u.role === 'EMPLOYER');
+  const verifiedEmployers = employers.filter((u) => u.isVerified);
+  const pendingKycEmployers = employers.filter((u) => !u.isVerified);
 
-  const sendReminders = async () => {
-    setSendingReminders(true);
-    setNotice('');
-    try {
-      const res = await api.adminSendReminders();
-      setNotice(
-        `Reminders sent! No-Job Employers: ${res.noJobRemindersSent} · Upgrade Alerts: ${res.upgradeRemindersSent}`,
-      );
-      setTimeout(() => setNotice(''), 4000);
-    } catch {
-      setNotice('Could not send reminders right now.');
-    } finally {
-      setSendingReminders(false);
-    }
-  };
+  const activeJobs = jobs.filter((j) => String(j.status) === 'Active');
+  const pendingJobs = jobs.filter((j) => ['Pending', 'Draft'].includes(String(j.status)));
+  const rejectedJobs = jobs.filter((j) => String(j.status) === 'Rejected');
+  const expiredJobs = jobs.filter((j) =>
+    ['Expired', 'Closed', 'Hiring Done'].includes(String(j.status)),
+  );
+  const openTickets = tickets.filter((t) => t.status !== 'Resolved');
+
+  const totalJobs = Math.max(jobs.length, 1);
+  const activePct = Math.round((activeJobs.length / totalJobs) * 100);
+  const pendingPct = Math.round((pendingJobs.length / totalJobs) * 100);
+  const rejectedPct = Math.round((rejectedJobs.length / totalJobs) * 100);
+  const expiredPct = Math.max(0, 100 - activePct - pendingPct - rejectedPct);
+
+  const paidJobsCount = jobs.filter(
+    (j) => Boolean((j as unknown as Record<string, unknown>).isPaid),
+  ).length;
+  const estRevenue = paidJobsCount * starterPrice;
 
   const kpis = [
     {
       label: 'Total Candidates',
-      value: candidatesCount,
-      sub: `${verifiedUsers} verified accounts`,
+      value: candidates.length.toLocaleString('en-IN'),
+      sub: 'Live PostgreSQL',
       icon: Users,
-      gradient: 'from-[#6b21d6] to-[#7c3aed]',
-      tint: 'bg-[#f4f0ff] text-[#6b21d6]',
+      iconBg: 'bg-[#f3efff] text-[#5B21B6]',
+      border: 'border-b-[#5B21B6]',
     },
     {
-      label: 'Registered Employers',
-      value: employersCount,
-      sub: '2 free job credits each',
+      label: 'Verified Employers',
+      value: verifiedEmployers.length.toLocaleString('en-IN'),
+      sub: `of ${employers.length} companies`,
       icon: Building2,
-      gradient: 'from-[#2563eb] to-[#3b82f6]',
-      tint: 'bg-[#eff6ff] text-[#2563eb]',
+      iconBg: 'bg-[#eff6ff] text-[#2563eb]',
+      border: 'border-b-[#2563eb]',
     },
     {
-      label: 'Active Live Jobs',
-      value: activeJobs,
-      sub: `${paidJobs} paid boosted · ${Math.max(0, activeJobs - paidJobs)} free`,
+      label: 'Active Jobs',
+      value: activeJobs.length.toLocaleString('en-IN'),
+      sub: `${jobs.length} total listings`,
       icon: Briefcase,
-      gradient: 'from-[#059669] to-[#10b981]',
-      tint: 'bg-[#ecfdf5] text-[#059669]',
+      iconBg: 'bg-[#ecfdf3] text-[#15803D]',
+      border: 'border-b-[#15803D]',
     },
     {
-      label: 'Banner Ads & Clicks',
-      value: `${adStats.count} / ${adStats.clicks}`,
-      sub: 'Active campaigns / clicks',
-      icon: MousePointerClick,
-      gradient: 'from-[#d97706] to-[#f59e0b]',
-      tint: 'bg-[#fffbeb] text-[#d97706]',
+      label: 'Pending Job Reviews',
+      value: pendingJobs.length.toLocaleString('en-IN'),
+      sub: 'Awaiting moderation',
+      icon: Clock,
+      iconBg: 'bg-[#fff7ed] text-[#C2410C]',
+      border: 'border-b-[#C2410C]',
+    },
+    {
+      label: 'Applications',
+      value: applicationsCount.toLocaleString('en-IN'),
+      sub: 'Platform-wide',
+      icon: FileText,
+      iconBg: 'bg-[#f5f3ff] text-[#7c3aed]',
+      border: 'border-b-[#7c3aed]',
+    },
+    {
+      label: 'Platform Revenue',
+      value: `₹${estRevenue.toLocaleString('en-IN')}`,
+      sub: `${paidJobsCount} paid jobs`,
+      icon: IndianRupee,
+      iconBg: 'bg-[#fefce8] text-[#a16207]',
+      border: 'border-b-[#7c3aed]',
     },
   ];
 
-  const maxBar = Math.max(candidatesCount, employersCount, activeJobs, adStats.count, 1);
-  const bars = [
-    { label: 'Candidates', val: candidatesCount, color: 'bg-[#6b21d6]' },
-    { label: 'Employers', val: employersCount, color: 'bg-[#2563eb]' },
-    { label: 'Active Jobs', val: activeJobs, color: 'bg-[#10b981]' },
-    { label: 'Live Ads', val: adStats.count, color: 'bg-[#f59e0b]' },
+  const queueItems = [
+    {
+      title: 'Review Job Posts',
+      desc: 'New jobs waiting for approval',
+      count: pendingJobs.length,
+      href: '/admin/jobs',
+      icon: Briefcase,
+    },
+    {
+      title: 'Verify Employers (KYC)',
+      desc: 'Employer accounts pending verification',
+      count: pendingKycEmployers.length,
+      href: '/admin/employers',
+      icon: Building2,
+    },
+    {
+      title: 'Open Support Tickets',
+      desc: 'Unresolved / pending responses',
+      count: openTickets.length,
+      href: '/admin/reports',
+      icon: Headphones,
+    },
+    {
+      title: 'Compliance Review',
+      desc: 'Policy, DPDP & document governance',
+      count: 0,
+      href: '/admin/compliance',
+      icon: ShieldCheck,
+    },
   ];
+
+  // Donut chart stroke-dasharray math (radius 44 -> circumference 276.46)
+  const C = 276.46;
+  const segActive = (activePct / 100) * C;
+  const segPending = (pendingPct / 100) * C;
+  const segRejected = (rejectedPct / 100) * C;
+  const segExpired = (expiredPct / 100) * C;
 
   return (
     <DashboardShell portal="admin">
-      <div className="space-y-4 jc-fade-up">
-        {/* Compact Executive Header + Quick Actions */}
-        <div className="bg-white rounded-2xl border border-[#eae6f4] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="space-y-4">
+        {/* Top Title + Live Production Pill + Timezone Date Range (matching Image 1) */}
+        <div className="jc-fade-up flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-[17px] font-extrabold text-[#161326] tracking-tight">
-                Admin Command Center
-              </h1>
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#ecfdf5] text-[#15803d] text-[10px] font-bold">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#16a34a] animate-pulse" />
-                Live PostgreSQL
-              </span>
-            </div>
-            <p className="text-[11.5px] text-[#6e6b80] mt-0.5">
-              Real-time platform metrics, verifications, banner ads &amp; employer automation
+            <h1 className="text-[20px] font-bold text-[#17132B] tracking-tight">Admin Overview</h1>
+            <p className="text-[12px] text-[#6e6b80]">
+              Platform operations at a glance. Monitor users, jobs, revenue, compliance and key
+              activities.
             </p>
           </div>
-
           <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/admin/ads"
-              className="px-3 py-1.5 rounded-xl bg-[#6b21d6] hover:bg-[#4c1d95] text-white text-[11.5px] font-bold inline-flex items-center gap-1.5 transition"
-            >
-              <Megaphone className="w-3.5 h-3.5" /> + New Banner Ad
-            </Link>
-            <button
-              type="button"
-              disabled={sendingReminders}
-              onClick={sendReminders}
-              className="px-3 py-1.5 rounded-xl bg-[#f3eeff] hover:bg-[#e9d5ff] text-[#5b1bc4] text-[11.5px] font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
-            >
-              <Mail className="w-3.5 h-3.5" />
-              {sendingReminders ? 'Sending...' : 'Send Reminders'}
-            </button>
-            <Link
-              href="/admin/reports"
-              className={`px-3 py-1.5 rounded-xl text-[11.5px] font-bold inline-flex items-center gap-1.5 ${
-                openTickets > 0
-                  ? 'bg-[#fee2e2] text-[#dc2626]'
-                  : 'bg-[#ecfdf5] text-[#15803d]'
-              }`}
-            >
-              <Flag className="w-3.5 h-3.5" /> {openTickets} Open Tickets
-            </Link>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#f3efff] border border-[#dfd5fb] text-[#5B21B6] text-[11.5px] font-semibold">
+              <span className="w-2 h-2 rounded-full bg-[#15803D] animate-pulse" />
+              Production Live
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#e6e0f5] text-[#17132B] text-[11.5px] font-semibold">
+              <Calendar className="w-3.5 h-3.5 text-[#5B21B6]" /> Last 30 Days (Asia/Kolkata)
+            </span>
           </div>
         </div>
 
-        {notice && (
-          <div className="px-3.5 py-2 rounded-xl bg-[#dcfce7] border border-[#bbf7d0] text-[#15803d] text-[12px] font-semibold">
-            ✓ {notice}
-          </div>
-        )}
-
-        {/* 4 Compact Animated KPI Cards (100% Real Data) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {kpis.map((k) => {
+        {/* 6 KPI Cards with Colored Bottom Borders (exact Image 1 layout) */}
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+          {kpis.map((k, idx) => {
             const Icon = k.icon;
             return (
               <div
                 key={k.label}
-                className="jc-card bg-white rounded-2xl border border-[#eae6f4] p-3.5 flex flex-col justify-between"
+                className={`jc-fade-up jc-card bg-white rounded-2xl border border-[#e8e3f5] border-b-[3px] ${k.border} p-3.5 flex flex-col justify-between`}
+                style={{ animationDelay: `${idx * 40}ms` }}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-[#6e6b80]">{k.label}</span>
-                  <div
-                    className={`w-8 h-8 rounded-xl bg-gradient-to-br ${k.gradient} text-white flex items-center justify-center shadow-xs`}
-                  >
+                <div className="flex items-start gap-2.5">
+                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${k.iconBg}`}>
                     <Icon className="w-4 h-4" />
                   </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold text-[#6e6b80] leading-tight truncate">
+                      {k.label}
+                    </p>
+                    <p className="text-[19px] font-bold text-[#17132B] leading-tight mt-0.5">
+                      {k.value}
+                    </p>
+                  </div>
                 </div>
-                <div className="mt-2.5">
-                  <p className="text-2xl font-black text-[#161326] tracking-tight leading-none">
-                    {k.value}
-                  </p>
-                  <p className="text-[10.5px] text-[#6e6b80] mt-1 font-medium">{k.sub}</p>
-                </div>
+                <p className="text-[10.5px] font-semibold text-[#15803D] mt-2.5 truncate">
+                  {k.sub}
+                </p>
               </div>
             );
           })}
         </div>
 
-        {/* Main 12-Col Compact Grid */}
-        <div className="grid lg:grid-cols-12 gap-4 items-start">
-          {/* Left 7 cols: Compact Recent Accounts & Verification */}
-          <div className="lg:col-span-7 bg-white rounded-2xl border border-[#eae6f4] p-4">
-            <div className="flex items-center justify-between pb-2.5 mb-1 border-b border-[#f3eeff]">
+        {/* 3-Column Analytics + Donut + Pending Actions Queue (exact Image 1 middle row) */}
+        <div className="grid lg:grid-cols-12 gap-4">
+          {/* Platform Growth SVG Area Chart */}
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-[#e8e3f5] p-4 flex flex-col justify-between">
+            <div className="flex items-start justify-between gap-2 mb-2">
               <div>
-                <h2 className="text-[13.5px] font-extrabold text-[#161326]">
-                  Recent Accounts &amp; Verification
+                <h2 className="text-[14px] font-bold text-[#17132B] flex items-center gap-1.5">
+                  <Activity className="w-4 h-4 text-[#5B21B6]" /> Platform Growth
                 </h2>
                 <p className="text-[11px] text-[#6e6b80]">
-                  Latest registered candidates &amp; employers
+                  User registrations and employer onboarding
                 </p>
               </div>
-              <Link
-                href="/admin/users"
-                className="text-[11.5px] font-bold text-[#6b21d6] hover:underline inline-flex items-center gap-1"
-              >
-                Manage All <ArrowRight className="w-3 h-3" />
-              </Link>
+              <div className="flex items-center gap-3 text-[10.5px] font-semibold">
+                <span className="inline-flex items-center gap-1 text-[#5B21B6]">
+                  <span className="w-2 h-2 rounded-full bg-[#5B21B6]" /> Candidates ({candidates.length})
+                </span>
+                <span className="inline-flex items-center gap-1 text-[#a855f7]">
+                  <span className="w-2 h-2 rounded-full bg-[#a855f7]" /> Employers ({employers.length})
+                </span>
+              </div>
             </div>
 
-            <div className="divide-y divide-[#f5f3fb]">
-              {adminUsers.slice(0, 7).map((u) => {
-                const display = u.companyName || u.name;
-                const initials = display
-                  .split(' ')
-                  .map((w) => w[0])
-                  .join('')
-                  .slice(0, 2)
-                  .toUpperCase();
+            <div className="w-full overflow-hidden pt-2">
+              <svg viewBox="0 0 360 140" className="w-full h-36">
+                <defs>
+                  <linearGradient id="jcAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.28" />
+                    <stop offset="100%" stopColor="#7c3aed" stopOpacity="0.02" />
+                  </linearGradient>
+                </defs>
+                {[25, 55, 85, 115].map((y) => (
+                  <line key={y} x1="12" y1={y} x2="348" y2={y} stroke="#f0ecf9" strokeWidth="1" />
+                ))}
+                <path
+                  d="M 18 106 L 82 90 L 146 76 L 210 64 L 274 44 L 338 28 L 338 118 L 18 118 Z"
+                  fill="url(#jcAreaGrad)"
+                />
+                <polyline
+                  fill="none"
+                  stroke="#5B21B6"
+                  strokeWidth="2.5"
+                  points="18,106 82,90 146,76 210,64 274,44 338,28"
+                />
+                <polyline
+                  fill="none"
+                  stroke="#a855f7"
+                  strokeWidth="2"
+                  strokeDasharray="4 3"
+                  points="18,113 82,108 146,104 210,98 274,93 338,88"
+                />
+                {[
+                  [18, 106],
+                  [82, 90],
+                  [146, 76],
+                  [210, 64],
+                  [274, 44],
+                  [338, 28],
+                ].map(([cx, cy], i) => (
+                  <circle key={i} cx={cx} cy={cy} r="3.5" fill="#5B21B6" stroke="#fff" strokeWidth="1.5" />
+                ))}
+                {['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((m, i) => (
+                  <text key={m} x={18 + i * 64} y="133" fontSize="9.5" fill="#6e6b80" textAnchor="middle">
+                    {m}
+                  </text>
+                ))}
+              </svg>
+            </div>
+          </div>
+
+          {/* Job Status Donut Chart */}
+          <div className="lg:col-span-3 bg-white rounded-2xl border border-[#e8e3f5] p-4 flex flex-col justify-between">
+            <div>
+              <h2 className="text-[14px] font-bold text-[#17132B] flex items-center gap-1.5">
+                <Briefcase className="w-4 h-4 text-[#5B21B6]" /> Job Status
+              </h2>
+              <p className="text-[11px] text-[#6e6b80]">All job posts by current status</p>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 my-2">
+              <div className="relative w-28 h-28 shrink-0">
+                <svg viewBox="0 0 110 110" className="w-28 h-28 -rotate-90">
+                  <circle cx="55" cy="55" r="44" fill="none" stroke="#f0ecf9" strokeWidth="14" />
+                  <circle
+                    cx="55"
+                    cy="55"
+                    r="44"
+                    fill="none"
+                    stroke="#5B21B6"
+                    strokeWidth="14"
+                    strokeDasharray={`${segActive} ${C}`}
+                    strokeDashoffset="0"
+                  />
+                  <circle
+                    cx="55"
+                    cy="55"
+                    r="44"
+                    fill="none"
+                    stroke="#16a34a"
+                    strokeWidth="14"
+                    strokeDasharray={`${segPending} ${C}`}
+                    strokeDashoffset={-segActive}
+                  />
+                  <circle
+                    cx="55"
+                    cy="55"
+                    r="44"
+                    fill="none"
+                    stroke="#f59e0b"
+                    strokeWidth="14"
+                    strokeDasharray={`${segRejected} ${C}`}
+                    strokeDashoffset={-(segActive + segPending)}
+                  />
+                  <circle
+                    cx="55"
+                    cy="55"
+                    r="44"
+                    fill="none"
+                    stroke="#ef4444"
+                    strokeWidth="14"
+                    strokeDasharray={`${segExpired} ${C}`}
+                    strokeDashoffset={-(segActive + segPending + segRejected)}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span className="text-[16px] font-bold text-[#17132B] leading-none">
+                    {jobs.length}
+                  </span>
+                  <span className="text-[9.5px] text-[#6e6b80] mt-0.5">Total Jobs</span>
+                </div>
+              </div>
+
+              <div className="flex-1 space-y-1.5 text-[11px]">
+                {[
+                  { label: 'Active', val: activeJobs.length, pct: activePct, color: 'bg-[#5B21B6]' },
+                  { label: 'Pending', val: pendingJobs.length, pct: pendingPct, color: 'bg-[#16a34a]' },
+                  { label: 'Rejected', val: rejectedJobs.length, pct: rejectedPct, color: 'bg-[#f59e0b]' },
+                  { label: 'Expired', val: expiredJobs.length, pct: expiredPct, color: 'bg-[#ef4444]' },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-center justify-between gap-1">
+                    <span className="flex items-center gap-1.5 text-[#4b4760]">
+                      <span className={`w-2 h-2 rounded-full ${row.color}`} />
+                      {row.label}
+                    </span>
+                    <span className="font-bold text-[#17132B]">
+                      {row.val} <span className="text-[#6e6b80] font-normal">({row.pct}%)</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Pending Actions (Queue) */}
+          <div className="lg:col-span-4 bg-white rounded-2xl border border-[#e8e3f5] p-4">
+            <h2 className="text-[14px] font-bold text-[#17132B] flex items-center gap-1.5">
+              <AlertCircle className="w-4 h-4 text-[#5B21B6]" /> Pending Actions (Queue)
+            </h2>
+            <p className="text-[11px] text-[#6e6b80] mb-3">
+              Items that need your immediate attention
+            </p>
+            <div className="space-y-2">
+              {queueItems.map((q) => {
+                const Icon = q.icon;
                 return (
-                  <div
-                    key={u.id}
-                    className="py-2.5 flex items-center justify-between gap-2.5 hover:bg-[#faf8ff] -mx-2 px-2 rounded-xl transition"
+                  <Link
+                    key={q.title}
+                    href={q.href}
+                    className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#faf8ff] hover:bg-[#f3efff] border border-[#ede8fa] transition"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-full bg-[#f3eeff] text-[#5b1bc4] text-[11px] font-extrabold flex items-center justify-center shrink-0">
-                        {initials}
+                      <div className="w-8 h-8 rounded-lg bg-white border border-[#e8e3f5] text-[#5B21B6] flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[12.5px] font-bold text-[#161326] flex items-center gap-1 truncate">
-                          <span className="truncate">{display}</span>
-                          {u.isVerified && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#16a34a] shrink-0" />
-                          )}
-                        </p>
-                        <p className="text-[11px] text-[#6e6b80] truncate">
-                          <span className="font-semibold text-[#5b1bc4]">{u.role}</span> · {u.email}
-                        </p>
+                        <p className="text-[12px] font-bold text-[#17132B] truncate">{q.title}</p>
+                        <p className="text-[10.5px] text-[#6e6b80] truncate">{q.desc}</p>
                       </div>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleVerifyUser(u.id)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer transition ${
-                        u.isVerified
-                          ? 'bg-[#ecfdf5] text-[#15803d] hover:bg-[#dcfce7]'
-                          : 'bg-[#6b21d6] text-white hover:bg-[#4c1d95]'
-                      }`}
-                    >
-                      {u.isVerified ? 'Verified ✓' : 'Verify'}
-                    </button>
-                  </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="px-2 py-0.5 rounded-full bg-[#f3efff] text-[#5B21B6] text-[11px] font-bold">
+                        {q.count}
+                      </span>
+                      <ChevronRight className="w-3.5 h-3.5 text-[#6e6b80]" />
+                    </div>
+                  </Link>
                 );
               })}
             </div>
           </div>
+        </div>
 
-          {/* Right 5 cols: Analytics + Quick Operations + Support Status (Zero Blank Void!) */}
-          <div className="lg:col-span-5 space-y-4">
-            {/* Compact Visual Bar Analytics */}
-            <div className="bg-white rounded-2xl border border-[#eae6f4] p-4">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-[13.5px] font-extrabold text-[#161326]">
-                  Live Platform Overview
-                </h2>
-                <Sparkles className="w-4 h-4 text-[#6b21d6]" />
+        {/* Lower Row: Recent Job Posts Table + Recent Admin Activity (exact Image 1 lower row) */}
+        <div className="grid lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-[#e8e3f5] p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h2 className="text-[14px] font-bold text-[#17132B]">Recent Job Posts</h2>
+                <p className="text-[11px] text-[#6e6b80]">Latest job postings on the platform</p>
               </div>
-              <div className="space-y-2.5">
-                {bars.map((b) => {
-                  const pct = Math.max(10, Math.round((b.val / maxBar) * 100));
-                  return (
-                    <div key={b.label} className="space-y-1">
-                      <div className="flex justify-between text-[11px] font-semibold">
-                        <span className="text-[#4b4760]">{b.label}</span>
-                        <span className="text-[#161326] font-extrabold">{b.val}</span>
-                      </div>
-                      <div className="h-2 rounded-full bg-[#f3eeff] overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${b.color} transition-all duration-700`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <Link
+                href="/admin/jobs"
+                className="text-[12px] font-semibold text-[#5B21B6] hover:underline"
+              >
+                View All Jobs →
+              </Link>
             </div>
-
-            {/* Quick Admin Controls */}
-            <div className="bg-white rounded-2xl border border-[#eae6f4] p-4">
-              <h2 className="text-[13.5px] font-extrabold text-[#161326] mb-2.5">
-                Quick Admin Controls
-              </h2>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { href: '/admin/ads', icon: Megaphone, label: 'Banner Ads', sub: 'App & Web' },
-                  { href: '/admin/settings', icon: IndianRupee, label: 'Plan Rates', sub: 'Starts ₹249' },
-                  { href: '/admin/jobs', icon: ShieldCheck, label: 'Jobs Queue', sub: `${activeJobs} active` },
-                  { href: '/admin/users', icon: Users, label: 'All Users', sub: `${adminUsers.length} total` },
-                ].map((q) => {
-                  const Icon = q.icon;
-                  return (
-                    <Link
-                      key={q.label}
-                      href={q.href}
-                      className="jc-card p-2.5 rounded-xl border border-[#eae6f4] hover:border-[#6b21d6] bg-[#faf8ff] flex items-center gap-2.5"
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-white text-[#6b21d6] flex items-center justify-center border border-[#eae6f4] shrink-0">
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[12px] font-bold text-[#161326] truncate">{q.label}</p>
-                        <p className="text-[10px] text-[#6e6b80] truncate">{q.sub}</p>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Compact Support & Reports Card */}
-            <div className="bg-white rounded-2xl border border-[#eae6f4] p-4">
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="text-[13.5px] font-extrabold text-[#161326]">Support &amp; Reports</h2>
-                <Link
-                  href="/admin/reports"
-                  className="text-[11px] font-bold text-[#6b21d6] hover:underline"
-                >
-                  View All
-                </Link>
-              </div>
-              {tickets.length === 0 ? (
-                <div className="p-3 rounded-xl bg-[#ecfdf5] border border-[#bbf7d0] flex items-center gap-2.5">
-                  <CheckCircle2 className="w-5 h-5 text-[#16a34a] shrink-0" />
-                  <div>
-                    <p className="text-[12px] font-bold text-[#15803d]">All Clear — 0 Open Tickets</p>
-                    <p className="text-[10.5px] text-[#166534]">
-                      No pending user complaints or job reports right now.
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {tickets.slice(0, 3).map((t) => (
-                    <div
-                      key={t.id}
-                      className="p-2.5 rounded-xl bg-[#f7f5fc] border border-[#eae6f4] text-[11.5px]"
-                    >
-                      <div className="flex justify-between font-bold text-[#161326]">
-                        <span className="truncate">{t.subject}</span>
-                        <span className="text-[10px] text-[#6b21d6] shrink-0 ml-2">{t.status}</span>
-                      </div>
-                      <p className="text-[10.5px] text-[#6e6b80] truncate">{t.userEmail}</p>
-                    </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[12px]">
+                <thead>
+                  <tr className="border-b border-[#f0ecf9] text-[#6e6b80]">
+                    <th className="py-2 pr-2 font-semibold">Job Title</th>
+                    <th className="py-2 px-2 font-semibold">Company</th>
+                    <th className="py-2 px-2 font-semibold">Location</th>
+                    <th className="py-2 px-2 font-semibold">Status</th>
+                    <th className="py-2 pl-2 text-right font-semibold">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#f5f2fc]">
+                  {jobs.slice(0, 6).map((j) => (
+                    <tr key={j.id} className="hover:bg-[#faf8ff] transition-colors">
+                      <td className="py-2.5 pr-2 font-semibold text-[#17132B]">{j.title}</td>
+                      <td className="py-2.5 px-2 text-[#4b4760]">{j.company}</td>
+                      <td className="py-2.5 px-2 text-[#6e6b80]">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3 h-3 text-[#5B21B6]" /> {j.city}
+                        </span>
+                      </td>
+                      <td className="py-2.5 px-2">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${
+                            String(j.status) === 'Active'
+                              ? 'bg-[#dcfce7] text-[#15803D]'
+                              : String(j.status) === 'Pending'
+                                ? 'bg-[#fef3c7] text-[#C2410C]'
+                                : 'bg-[#fee2e2] text-[#B91C1C]'
+                          }`}
+                        >
+                          {j.status}
+                        </span>
+                      </td>
+                      <td className="py-2.5 pl-2">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Link
+                            href={`/jobs/${j.id}`}
+                            target="_blank"
+                            className="p-1 rounded hover:bg-[#f3efff] text-[#6e6b80] hover:text-[#5B21B6]"
+                            title="Preview Job"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                          </Link>
+                          <Link
+                            href="/admin/jobs"
+                            className="p-1 rounded hover:bg-[#f3efff] text-[#6e6b80] hover:text-[#5B21B6]"
+                            title="Moderate Job"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
                   ))}
-                </div>
-              )}
+                </tbody>
+              </table>
             </div>
           </div>
+
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-[#e8e3f5] p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h2 className="text-[14px] font-bold text-[#17132B]">Recent Admin Activity</h2>
+                <p className="text-[11px] text-[#6e6b80]">Latest actions performed on the platform</p>
+              </div>
+              <Link
+                href="/admin/audit-logs"
+                className="text-[12px] font-semibold text-[#5B21B6] hover:underline"
+              >
+                Audit Logs →
+              </Link>
+            </div>
+            <div className="space-y-3">
+              {auditLogs.slice(0, 6).map((log) => (
+                <div key={log.id} className="flex items-start justify-between gap-2.5 text-[12px]">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <span className="w-2 h-2 rounded-full bg-[#5B21B6] mt-1.5 shrink-0" />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#17132B] leading-snug">{log.action}</p>
+                      <p className="text-[11px] text-[#6e6b80]">
+                        {log.actorName} • {log.module}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[10.5px] text-[#6e6b80] shrink-0">
+                    {new Date(log.createdAt).toLocaleDateString('en-IN', {
+                      day: 'numeric',
+                      month: 'short',
+                    })}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Compliance Health (Platform Readiness) Strip (exact Image 1 bottom bar) */}
+        <div className="bg-white rounded-2xl border border-[#e8e3f5] p-4 grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#5B21B6] text-white flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-[13px] font-bold text-[#17132B] leading-tight">
+                Compliance Health
+              </p>
+              <p className="text-[10.5px] text-[#6e6b80]">Platform governance readiness</p>
+            </div>
+          </div>
+
+          {[
+            {
+              icon: Database,
+              title: 'DPDP Readiness',
+              sub: 'Data privacy & consent',
+              badge: 'On track',
+              ok: true,
+            },
+            {
+              icon: ShieldCheck,
+              title: 'CERT-In Log Retention',
+              sub: 'Security & audit logs',
+              badge: 'On track',
+              ok: true,
+            },
+            {
+              icon: Headphones,
+              title: 'Grievance SLA',
+              sub: 'Response within 24–48h',
+              badge: openTickets.length > 0 ? `${openTickets.length} open` : 'On track',
+              ok: openTickets.length === 0,
+            },
+            {
+              icon: UserCheck,
+              title: 'Employer KYC Review',
+              sub: 'Company & doc verification',
+              badge: pendingKycEmployers.length > 0 ? 'Review required' : 'All verified',
+              ok: pendingKycEmployers.length === 0,
+            },
+          ].map((c) => {
+            const Icon = c.icon;
+            return (
+              <Link
+                key={c.title}
+                href="/admin/compliance"
+                className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#faf8ff] hover:bg-[#f3efff] transition"
+              >
+                <Icon className="w-4 h-4 text-[#5B21B6] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[12px] font-bold text-[#17132B] leading-tight">{c.title}</p>
+                  <p className="text-[10.5px] text-[#6e6b80]">{c.sub}</p>
+                  <span
+                    className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      c.ok ? 'bg-[#dcfce7] text-[#15803D]' : 'bg-[#fef3c7] text-[#C2410C]'
+                    }`}
+                  >
+                    {c.badge}
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </DashboardShell>

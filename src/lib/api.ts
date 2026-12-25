@@ -432,4 +432,23 @@ export const api = {
     }),
   adminDeleteBlog: (id: string) =>
     request<{ deleted: boolean }>(`/admin/blogs/${id}`, { method: 'DELETE' }),
+
+  // Admin All Applications, Broadcast Notifications & Audit Logs
+  adminGetApplications: () => request<Array<Record<string, unknown>>>('/admin/applications'),
+  adminBroadcastNotification: (payload: {
+    audience: 'ALL' | 'CANDIDATE' | 'EMPLOYER';
+    title: string;
+    message: string;
+    sendEmailFlag?: boolean;
+  }) =>
+    request<{ sentCount: number }>('/admin/notifications/broadcast', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminGetAuditLogs: () => request<Array<Record<string, unknown>>>('/admin/audit-logs'),
+  adminRecordAudit: (payload: { action: string; module: string; targetId?: string; reason?: string }) =>
+    request<Record<string, unknown>>('/admin/audit-logs', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };

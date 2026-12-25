@@ -223,19 +223,19 @@ export function DashboardShell({
 
       {/* Flush Sidebar + Compact Content */}
       <div className="flex flex-1">
-        <aside className="hidden md:flex flex-col w-54 shrink-0 bg-gradient-to-b from-[#3b1c84] to-[#2b1168] text-white py-4 px-3">
-          <div className="px-3 pb-3 mb-2 border-b border-white/15">
-            <p className="text-[10px] uppercase tracking-wider text-white/65 font-semibold">
+        <aside className="hidden md:flex flex-col w-56 shrink-0 bg-gradient-to-b from-[#2e1065] via-[#260d57] to-[#1a083d] text-white py-4 px-3 border-r border-white/10">
+          <div className="px-3 pb-3 mb-2.5 border-b border-white/10">
+            <p className="text-[9.5px] uppercase tracking-widest text-[#c4b5fd] font-bold">
               {portal === 'admin'
                 ? 'Administration'
                 : portal === 'employer'
                   ? 'Employer Portal'
                   : 'Candidate Portal'}
             </p>
-            <p className="text-[12.5px] font-bold truncate mt-0.5">{displayName}</p>
+            <p className="text-[12.5px] font-bold truncate mt-0.5 text-white">{displayName}</p>
           </div>
 
-          <nav className="flex-1 space-y-0.5">
+          <nav className="flex-1 space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active =
@@ -248,14 +248,14 @@ export function DashboardShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12.5px] transition ${
+                  className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12px] transition-all duration-150 ${
                     active
-                      ? 'bg-[#7c3aed] text-white font-semibold shadow-sm'
-                      : 'text-white/80 hover:bg-white/10 hover:text-white font-medium'
+                      ? 'bg-gradient-to-r from-[#7c3aed] to-[#6b21d6] text-white font-semibold shadow-md shadow-purple-950/40'
+                      : 'text-white/75 hover:bg-white/10 hover:text-white hover:translate-x-0.5 font-medium'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{item.label}</span>
                 </Link>
               );
             })}
@@ -267,14 +267,14 @@ export function DashboardShell({
               logout();
               router.push(portal === 'admin' ? '/admin/login' : '/login');
             }}
-            className="mt-4 w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12.5px] text-white/75 hover:bg-white/10 hover:text-white transition cursor-pointer"
+            className="mt-4 w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12px] text-white/70 hover:bg-white/10 hover:text-white transition cursor-pointer"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3.5 h-3.5" />
             <span>Logout</span>
           </button>
         </aside>
 
-        <main className="flex-1 min-w-0 p-4 sm:p-5 max-w-5xl">{children}</main>
+        <main className="flex-1 min-w-0 p-4 sm:p-5 max-w-6xl w-full">{children}</main>
       </div>
     </div>
   );

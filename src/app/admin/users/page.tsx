@@ -23,21 +23,21 @@ export default function AdminUsersPage() {
 
   return (
     <DashboardShell portal="admin">
-      <div className="bg-white rounded-2xl border border-[#eae6f4] p-5">
+      <div className="jc-fade-up bg-white rounded-2xl border border-[#eae6f4] p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-extrabold text-[#161326]">Users & Verification</h1>
-            <p className="text-[12.5px] text-[#6e6b80]">
+            <h1 className="text-[18px] font-extrabold text-[#161326] tracking-tight">Users &amp; Verification</h1>
+            <p className="text-[12px] text-[#6e6b80]">
               Verify employers, manage candidate accounts, or suspend suspicious profiles
             </p>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#eae6f4]">
-            <Search className="w-4 h-4 text-[#6e6b80]" />
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#eae6f4] bg-[#faf8ff] focus-within:border-[#6b21d6] transition">
+            <Search className="w-3.5 h-3.5 text-[#6e6b80]" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search user or email..."
-              className="text-[12.5px] outline-none w-44"
+              className="text-[12px] outline-none bg-transparent w-44"
             />
           </div>
         </div>
@@ -71,12 +71,19 @@ export default function AdminUsersPage() {
             </thead>
             <tbody className="divide-y divide-[#f3eeff]">
               {visible.map((u) => (
-                <tr key={u.id}>
-                  <td className="py-3 pr-3">
-                    <p className="font-bold text-[#161326]">{u.companyName || u.name}</p>
-                    <p className="text-[11.5px] text-[#6e6b80]">
-                      {u.email} • {u.location}
-                    </p>
+                <tr key={u.id} className="hover:bg-[#faf8ff] transition-colors">
+                  <td className="py-2.5 pr-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#6b21d6] to-[#9333ea] text-white text-[11px] font-extrabold flex items-center justify-center shrink-0">
+                        {(u.companyName || u.name || 'U').slice(0, 2).toUpperCase()}
+                      </div>
+                      <div>
+                        <p className="font-bold text-[#161326] text-[12.5px]">{u.companyName || u.name}</p>
+                        <p className="text-[11px] text-[#6e6b80]">
+                          {u.email} • {u.location}
+                        </p>
+                      </div>
+                    </div>
                   </td>
                   <td className="py-3 px-3">
                     <span className="px-2.5 py-0.5 rounded-full bg-[#f3eeff] text-[#6b21d6] text-[11px] font-bold">

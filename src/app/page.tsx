@@ -23,6 +23,7 @@ import {
   Laptop,
   Star,
   Award,
+  Bell,
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -126,128 +127,200 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#f5f3fb] flex flex-col">
       <Navbar portal="candidate" />
 
-      {/* 1. Candidate Hero */}
-      <section className="relative overflow-hidden bg-[#4b1fa8]">
-        <div className="hidden md:block absolute inset-y-0 right-0 w-[55%]">
-          <img
-            src="/images/hero_candidate.jpg"
-            alt="Indian Job Seeker on Jobscrafter"
-            className="w-full h-full object-cover object-top"
+      {/* 1. Candidate Hero — Exact Brand Reference Design */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#ffffff] via-[#faf8ff] to-[#f2ebff] pt-6 md:pt-10 pb-20 md:pb-24">
+        {/* Sweeping Curved Purple Right & Bottom Waves (exact visual match) */}
+        <svg
+          viewBox="0 0 1440 520"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none select-none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="heroPurpleMain" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#9333ea" />
+              <stop offset="55%" stopColor="#6b21d6" />
+              <stop offset="100%" stopColor="#5b1bc4" />
+            </linearGradient>
+            <linearGradient id="heroPurpleSoft" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#d8b4fe" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#a855f7" stopOpacity="0.28" />
+            </linearGradient>
+          </defs>
+          {/* Soft lavender ribbon sweeping across bottom-left to right */}
+          <path
+            d="M 0 385 Q 340 485 720 335 T 1440 215 L 1440 520 L 0 520 Z"
+            fill="url(#heroPurpleSoft)"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#5822c9] via-[#5822c9]/20 to-transparent" />
-        </div>
+          {/* Deep vibrant purple right arc behind portrait & 4 pills */}
+          <path
+            d="M 790 520 C 745 270 910 35 1220 0 L 1440 0 L 1440 520 Z"
+            fill="url(#heroPurpleMain)"
+          />
+          {/* Subtle lower-left lavender swoosh */}
+          <path
+            d="M 0 435 Q 260 510 560 445 T 1180 495 L 1440 440 L 1440 520 L 0 520 Z"
+            fill="#a855f7"
+            fillOpacity="0.22"
+          />
+        </svg>
 
-        <div
-          className="hidden md:block absolute inset-y-0 left-0 w-[63%] bg-gradient-to-br from-[#3f1696] via-[#5c23cf] to-[#7c3aed]"
-          style={{ clipPath: 'polygon(0 0, 100% 0, 84% 100%, 0% 100%)' }}
-        />
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="grid lg:grid-cols-12 gap-6 lg:gap-4 items-center">
+            {/* Left Copy & CTAs */}
+            <div className="lg:col-span-5 jc-fade-up space-y-4 text-center lg:text-left">
+              <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#efe8ff] text-[#5B21B6] text-[12px] font-bold">
+                India&apos;s Trusted Job Platform
+              </span>
 
-        <div
-          className="hidden md:block absolute inset-y-0 left-[49%] w-24 bg-[#a78bfa]/30 blur-[1px]"
-          style={{ clipPath: 'polygon(65% 0, 100% 0, 35% 100%, 0 100%)' }}
-        />
+              <h1 className="text-[32px] sm:text-[42px] lg:text-[44px] font-extrabold leading-[1.12] tracking-tight text-[#17132B]">
+                Find the Right Job,
+                <span className="block text-[#5B21B6] mt-0.5 relative inline-block">
+                  Build Your Career
+                  {/* Curved golden-yellow accent underline */}
+                  <svg
+                    viewBox="0 0 260 18"
+                    className="w-48 sm:w-56 h-3.5 mt-0.5 mx-auto lg:mx-0 lg:ml-14"
+                    fill="none"
+                  >
+                    <path
+                      d="M 4 13 Q 130 2 256 12"
+                      stroke="#facc15"
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              </h1>
 
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-11 md:py-16">
-          <div className="max-w-xl text-white">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold tracking-wide text-[#facc15] mb-3">
-              <ShieldCheck className="w-3.5 h-3.5" /> 100% Verified Jobs · Zero Consultancy Fees
-            </span>
-            <h1 className="text-3xl sm:text-[42px] font-extrabold leading-[1.14] tracking-tight">
-              Find the <span className="text-[#facc15]">Right Job</span>
-              <br />
-              Near You
-            </h1>
-            <p className="mt-2.5 text-white/90 text-[13.5px] sm:text-[14.5px] leading-relaxed max-w-md">
-              Connect directly with verified company HR via Call or WhatsApp, build a free ATS
-              resume, and land your dream job faster.
-            </p>
+              <p className="text-[13.5px] sm:text-[14.5px] text-[#353147] leading-relaxed max-w-md mx-auto lg:mx-0">
+                Discover verified job opportunities, apply easily, connect with HR and create a
+                professional resume for free.
+              </p>
 
-            {/* Compact Search Bar */}
-            <form
-              onSubmit={handleSearch}
-              className="mt-5 bg-white p-1.5 rounded-xl shadow-xl flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 max-w-lg"
-            >
-              <div className="flex items-center gap-2 flex-1 px-2.5">
-                <Search className="w-4 h-4 text-[#6e6b80] shrink-0" />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Job title, skills, company..."
-                  className="w-full py-2 text-[12.5px] text-[#161326] outline-none"
-                />
-              </div>
-              <div className="hidden sm:block h-6 w-px bg-[#e6e1f2]" />
-              <div className="flex items-center gap-1.5 sm:w-36 px-2.5">
-                <MapPin className="w-4 h-4 text-[#6b21d6] shrink-0" />
-                <input
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  placeholder="Your City"
-                  className="w-full py-2 text-[12.5px] text-[#161326] outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="bg-[#6b21d6] hover:bg-[#4c1d95] text-white text-[12.5px] font-semibold px-4 py-2 rounded-lg transition cursor-pointer shrink-0"
-              >
-                Search Jobs
-              </button>
-            </form>
-
-            <div className="mt-3.5 flex flex-wrap items-center gap-1.5 text-[11.5px]">
-              <span className="text-white/85 font-semibold">Popular:</span>
-              {popular.map((tag) => (
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
                 <Link
-                  key={tag}
-                  href={`/jobs?q=${encodeURIComponent(tag)}`}
-                  className="px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-medium transition"
+                  href="/jobs"
+                  className="jc-btn px-6 py-2.5 rounded-xl bg-[#5B21B6] hover:bg-[#4c1d95] text-white text-[13.5px] font-bold inline-flex items-center gap-2 shadow-md shadow-[#5B21B6]/25"
                 >
-                  {tag}
+                  <Search className="w-4 h-4" /> Find Jobs
                 </Link>
-              ))}
+                <Link
+                  href={user ? '/resume-builder' : '/login?next=/resume-builder'}
+                  className="px-6 py-2.5 rounded-xl bg-white hover:bg-[#faf8ff] text-[#5B21B6] border border-[#5B21B6]/50 text-[13.5px] font-bold inline-flex items-center gap-2 transition"
+                >
+                  <FileText className="w-4 h-4" /> Build Resume
+                </Link>
+              </div>
+            </div>
+
+            {/* Center Cutout Portrait with Playful Purple Sparks */}
+            <div className="lg:col-span-4 relative flex justify-center items-end self-end -mb-12 md:-mb-16">
+              {/* 3 Playful purple spark strokes near her head */}
+              <svg
+                viewBox="0 0 60 60"
+                className="hidden sm:block absolute top-6 left-4 lg:left-0 w-11 h-11 text-[#5B21B6]"
+                fill="none"
+              >
+                <path d="M12 36 L26 42" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
+                <path d="M22 20 L34 32" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
+                <path d="M38 10 L42 26" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
+              </svg>
+              <img
+                src="/images/hero_girl.png"
+                alt="Happy Indian Job Seeker on Jobscrafter"
+                className="relative z-10 w-[260px] sm:w-[310px] lg:w-[345px] max-w-full h-auto object-contain drop-shadow-[0_14px_24px_rgba(46,16,101,0.18)]"
+              />
+            </div>
+
+            {/* Right 4 Floating White Pill Feature Cards */}
+            <div className="lg:col-span-3 space-y-3 mt-14 lg:mt-0 relative z-10">
+              {[
+                { icon: ShieldCheck, label: '100% Verified Jobs', href: '/jobs' },
+                {
+                  icon: FileText,
+                  label: 'Free ATS Resume Builder',
+                  href: user ? '/resume-builder' : '/login?next=/resume-builder',
+                },
+                { icon: PhoneCall, label: 'Direct HR Connection', href: '/jobs' },
+                {
+                  icon: Bell,
+                  label: 'Job Alerts for New Openings',
+                  href: user ? '/candidate/alerts' : '/login?mode=signup',
+                },
+              ].map((pill, idx) => {
+                const Icon = pill.icon;
+                return (
+                  <Link
+                    key={pill.label}
+                    href={pill.href}
+                    className="jc-fade-up jc-card flex items-center gap-3 bg-white rounded-full px-4 py-2.5 shadow-[0_8px_24px_-8px_rgba(46,16,101,0.28)] border border-white/80 hover:border-[#facc15]"
+                    style={{ animationDelay: `${idx * 70}ms` }}
+                  >
+                    <span className="w-8 h-8 rounded-full bg-[#f3efff] text-[#5B21B6] flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4" />
+                    </span>
+                    <span className="text-[12.5px] font-bold text-[#17132B] leading-tight">
+                      {pill.label}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. 4-Feature Trust Strip */}
-      <section className="max-w-5xl w-full mx-auto px-4 sm:px-6 -mt-6 relative z-10">
-        <div className="bg-white rounded-2xl border border-[#eae6f4] shadow-md py-3.5 px-3 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#f1edf9]">
-          {[
-            { icon: ShieldCheck, title: 'Verified Jobs', sub: '100% genuine HR', href: '/jobs' },
-            {
-              icon: PhoneCall,
-              title: 'Direct HR Call',
-              sub: 'Call or WhatsApp HR',
-              href: '/login?mode=signup',
-            },
-            {
-              icon: FileText,
-              title: 'ATS Resume',
-              sub: '4 Pro templates',
-              href: user ? '/resume-builder' : '/login?next=/resume-builder',
-            },
-            {
-              icon: Globe,
-              title: 'Public Portfolio',
-              sub: 'Shareable profile',
-              href: user ? '/candidate/portfolio' : '/login?next=/candidate/portfolio',
-            },
-          ].map((f) => {
-            const Icon = f.icon;
-            return (
-              <Link
-                key={f.title}
-                href={f.href}
-                className="flex flex-col items-center justify-center gap-0.5 py-2 px-3 hover:bg-[#faf8ff] rounded-xl transition text-center"
-              >
-                <Icon className="w-5 h-5 text-[#6b21d6] mb-1" strokeWidth={2} />
-                <span className="text-[12.5px] font-bold text-[#161326]">{f.title}</span>
-                <span className="text-[11px] text-[#6e6b80]">{f.sub}</span>
-              </Link>
-            );
-          })}
+      {/* 2. Floating Bottom Search Bar Overlapping Hero Wave */}
+      <section className="max-w-5xl w-full mx-auto px-4 sm:px-6 -mt-10 relative z-20">
+        <form
+          onSubmit={handleSearch}
+          className="bg-white rounded-2xl border border-[#e8e3f5] shadow-[0_18px_40px_-14px_rgba(46,16,101,0.22)] p-2.5 sm:p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+        >
+          <div className="flex items-center gap-2.5 flex-1 px-3 py-2 rounded-xl border border-[#eae6f4] sm:border-0">
+            <Search className="w-4 h-4 text-[#6e6b80] shrink-0" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search job title, role or company"
+              className="w-full text-[13px] text-[#17132B] placeholder:text-[#6e6b80] outline-none bg-transparent"
+            />
+          </div>
+          <div className="hidden sm:block h-7 w-px bg-[#e8e3f5]" />
+          <div className="flex items-center gap-2.5 sm:w-64 px-3 py-2 rounded-xl border border-[#eae6f4] sm:border-0">
+            <MapPin className="w-4 h-4 text-[#5B21B6] shrink-0" />
+            <input
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              placeholder="Enter location (e.g. Patna, Delhi)"
+              className="w-full text-[13px] text-[#17132B] placeholder:text-[#6e6b80] outline-none bg-transparent"
+            />
+          </div>
+          <button
+            type="submit"
+            className="jc-btn bg-[#5B21B6] hover:bg-[#4c1d95] text-white text-[13px] font-bold px-6 py-3 rounded-xl transition cursor-pointer shrink-0"
+          >
+            Search Jobs
+          </button>
+        </form>
+
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11.5px]">
+          <span className="text-[#6e6b80] font-semibold">Popular searches:</span>
+          {popular.map((tag) => (
+            <Link
+              key={tag}
+              href={`/jobs?q=${encodeURIComponent(tag)}`}
+              className="px-2.5 py-0.5 rounded-full bg-white border border-[#eae6f4] hover:border-[#5B21B6] text-[#4b4760] hover:text-[#5B21B6] font-medium transition"
+            >
+              {tag}
+            </Link>
+          ))}
         </div>
+      </section>
+
+      {/* Spacer before next section */}
+      <section className="max-w-5xl w-full mx-auto px-4 sm:px-6 mt-4">
+        <div className="hidden" />
       </section>
 
       {/* 3. Explore Career Categories (Clean Visual Grid — NO unauthenticated recommended jobs) */}

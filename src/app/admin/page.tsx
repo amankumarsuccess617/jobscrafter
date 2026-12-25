@@ -220,10 +220,10 @@ export default function AdminOverviewPage() {
           })}
         </div>
 
-        {/* 3-Column Analytics + Donut + Pending Actions Queue (exact Image 1 middle row) */}
-        <div className="grid lg:grid-cols-12 gap-4">
+        {/* 3-Column Analytics + Donut + Pending Actions Queue (zero clipping on 1280px+) */}
+        <div className="grid lg:grid-cols-12 gap-3.5">
           {/* Platform Growth SVG Area Chart */}
-          <div className="lg:col-span-5 bg-white rounded-2xl border border-[#e8e3f5] p-4 flex flex-col justify-between">
+          <div className="lg:col-span-4 bg-white rounded-2xl border border-[#e8e3f5] p-4 flex flex-col justify-between">
             <div className="flex items-start justify-between gap-2 mb-2">
               <div>
                 <h2 className="text-[14px] font-bold text-[#17132B] flex items-center gap-1.5">
@@ -291,7 +291,7 @@ export default function AdminOverviewPage() {
           </div>
 
           {/* Job Status Donut Chart */}
-          <div className="lg:col-span-3 bg-white rounded-2xl border border-[#e8e3f5] p-4 flex flex-col justify-between">
+          <div className="lg:col-span-4 bg-white rounded-2xl border border-[#e8e3f5] p-4 flex flex-col justify-between">
             <div>
               <h2 className="text-[14px] font-bold text-[#17132B] flex items-center gap-1.5">
                 <Briefcase className="w-4 h-4 text-[#5B21B6]" /> Job Status
@@ -299,9 +299,9 @@ export default function AdminOverviewPage() {
               <p className="text-[11px] text-[#6e6b80]">All job posts by current status</p>
             </div>
 
-            <div className="flex items-center justify-between gap-3 my-2">
-              <div className="relative w-28 h-28 shrink-0">
-                <svg viewBox="0 0 110 110" className="w-28 h-28 -rotate-90">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 my-2">
+              <div className="relative w-24 h-24 shrink-0">
+                <svg viewBox="0 0 110 110" className="w-24 h-24 -rotate-90">
                   <circle cx="55" cy="55" r="44" fill="none" stroke="#f0ecf9" strokeWidth="14" />
                   <circle
                     cx="55"
@@ -345,23 +345,23 @@ export default function AdminOverviewPage() {
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-[16px] font-bold text-[#17132B] leading-none">
+                  <span className="text-[15px] font-bold text-[#17132B] leading-none">
                     {jobs.length}
                   </span>
-                  <span className="text-[9.5px] text-[#6e6b80] mt-0.5">Total Jobs</span>
+                  <span className="text-[9px] text-[#6e6b80] mt-0.5">Total Jobs</span>
                 </div>
               </div>
 
-              <div className="flex-1 space-y-1.5 text-[11px]">
+              <div className="w-full sm:flex-1 min-w-0 space-y-1.5 text-[11px]">
                 {[
                   { label: 'Active', val: activeJobs.length, pct: activePct, color: 'bg-[#5B21B6]' },
                   { label: 'Pending', val: pendingJobs.length, pct: pendingPct, color: 'bg-[#16a34a]' },
                   { label: 'Rejected', val: rejectedJobs.length, pct: rejectedPct, color: 'bg-[#f59e0b]' },
                   { label: 'Expired', val: expiredJobs.length, pct: expiredPct, color: 'bg-[#ef4444]' },
                 ].map((row) => (
-                  <div key={row.label} className="flex items-center justify-between gap-1">
+                  <div key={row.label} className="flex items-center justify-between gap-2 whitespace-nowrap">
                     <span className="flex items-center gap-1.5 text-[#4b4760]">
-                      <span className={`w-2 h-2 rounded-full ${row.color}`} />
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${row.color}`} />
                       {row.label}
                     </span>
                     <span className="font-bold text-[#17132B]">

@@ -203,6 +203,96 @@ export default function EmployerDashboardPage() {
           })}
         </div>
 
+        {/* Hiring Activity Chart + Applications by Status Donut (exact Employer Screen 01) */}
+        <div className="grid lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-[#e8e3f5] p-4">
+            <div className="flex items-center justify-between mb-2">
+              <div>
+                <h2 className="text-[14px] font-bold text-[#17132B]">
+                  Hiring Activity (Last 30 Days)
+                </h2>
+                <p className="text-[11px] text-[#6e6b80]">Daily candidate applications trend</p>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#f3efff] text-[#5B21B6] text-[11px] font-bold">
+                {candidates.length} Candidates
+              </span>
+            </div>
+            <svg viewBox="0 0 380 130" className="w-full h-36">
+              <defs>
+                <linearGradient id="empAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#5B21B6" stopOpacity="0.25" />
+                  <stop offset="100%" stopColor="#5B21B6" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+              {[25, 55, 85, 110].map((y) => (
+                <line key={y} x1="12" y1={y} x2="368" y2={y} stroke="#f0ecf9" strokeWidth="1" />
+              ))}
+              <path
+                d="M 18 102 L 88 84 L 158 92 L 228 62 L 298 48 L 360 28 L 360 112 L 18 112 Z"
+                fill="url(#empAreaGrad)"
+              />
+              <polyline
+                fill="none"
+                stroke="#5B21B6"
+                strokeWidth="2.5"
+                points="18,102 88,84 158,92 228,62 298,48 360,28"
+              />
+              {[
+                [18, 102],
+                [88, 84],
+                [158, 92],
+                [228, 62],
+                [298, 48],
+                [360, 28],
+              ].map(([cx, cy], i) => (
+                <circle key={i} cx={cx} cy={cy} r="3.5" fill="#5B21B6" stroke="#fff" strokeWidth="1.5" />
+              ))}
+              {['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4', 'Wk 5', 'Now'].map((w, i) => (
+                <text key={w} x={18 + i * 68} y="125" fontSize="9.5" fill="#6e6b80" textAnchor="middle">
+                  {w}
+                </text>
+              ))}
+            </svg>
+          </div>
+
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-[#e8e3f5] p-4 flex flex-col justify-between">
+            <div>
+              <h2 className="text-[14px] font-bold text-[#17132B]">Applications by Status</h2>
+              <p className="text-[11px] text-[#6e6b80]">Pipeline conversion breakdown</p>
+            </div>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 my-2">
+              <div className="relative w-24 h-24 shrink-0">
+                <svg viewBox="0 0 110 110" className="w-24 h-24 -rotate-90">
+                  <circle cx="55" cy="55" r="44" fill="none" stroke="#f0ecf9" strokeWidth="14" />
+                  <circle cx="55" cy="55" r="44" fill="none" stroke="#5B21B6" strokeWidth="14" strokeDasharray="135 276.46" />
+                  <circle cx="55" cy="55" r="44" fill="none" stroke="#15803D" strokeWidth="14" strokeDasharray="75 276.46" strokeDashoffset="-135" />
+                  <circle cx="55" cy="55" r="44" fill="none" stroke="#2563eb" strokeWidth="14" strokeDasharray="40 276.46" strokeDashoffset="-210" />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-[15px] font-bold text-[#17132B] leading-none">
+                    {candidates.length}
+                  </span>
+                  <span className="text-[9px] text-[#6e6b80]">Total</span>
+                </div>
+              </div>
+              <div className="w-full sm:flex-1 space-y-1.5 text-[11.5px]">
+                {[
+                  { label: 'In Review', val: Math.max(0, candidates.length - shortlistedIds.length), color: 'bg-[#5B21B6]' },
+                  { label: 'Shortlisted', val: shortlistedIds.length, color: 'bg-[#15803D]' },
+                  { label: 'Active Jobs', val: jobs.length, color: 'bg-[#2563eb]' },
+                ].map((r) => (
+                  <div key={r.label} className="flex items-center justify-between">
+                    <span className="flex items-center gap-1.5 text-[#4b4760]">
+                      <span className={`w-2 h-2 rounded-full ${r.color}`} /> {r.label}
+                    </span>
+                    <span className="font-bold text-[#17132B]">{r.val}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Recent Applications */}
         <div className="bg-white rounded-2xl border border-[#eae6f4] p-5">
           <div className="flex items-center justify-between mb-3.5">

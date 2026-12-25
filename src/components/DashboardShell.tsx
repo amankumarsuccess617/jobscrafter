@@ -84,16 +84,18 @@ export function DashboardShell({
           { href: '/admin/applications', label: 'Applications', icon: ClipboardList },
           { href: '/admin/resume-builder', label: 'Resume Builder', icon: FileCheck2 },
           { href: '/admin/payments', label: 'Payments', icon: Receipt },
-          { href: '/admin/settings', label: 'Plans & Pricing', icon: CreditCard },
+          { href: '/admin/plans', label: 'Plans & Pricing', icon: CreditCard },
           { href: '/admin/sponsored', label: 'Sponsored Jobs', icon: Sparkles },
           { href: '/admin/ads', label: 'CMS & Banners', icon: Megaphone },
-          { href: '/admin/blogs', label: 'Blogs & Articles', icon: FileText },
+          { href: '/admin/blogs', label: 'Blogs', icon: FileText },
           { href: '/admin/masters', label: 'Categories & Locs', icon: Layers },
           { href: '/admin/notifications', label: 'Notifications', icon: Bell },
-          { href: '/admin/reports', label: 'Support & Analytics', icon: Flag },
-          { href: '/admin/team', label: 'Staff & Sales Offers', icon: UserCog },
+          { href: '/admin/reports', label: 'Support Tickets', icon: Flag },
+          { href: '/admin/analytics', label: 'Reports & Analytics', icon: BarChart3 },
+          { href: '/admin/team', label: 'Staff & Roles', icon: UserCog },
           { href: '/admin/compliance', label: 'Compliance Centre', icon: Scale },
           { href: '/admin/audit-logs', label: 'Audit Logs', icon: ScrollText },
+          { href: '/admin/settings', label: 'Settings', icon: Settings },
         ]
       : portal === 'employer'
         ? [
@@ -103,14 +105,16 @@ export function DashboardShell({
             { href: '/employer/applications', label: 'Applications', icon: ClipboardList },
             { href: '/employer/candidates', label: 'Candidate Search', icon: Users },
             { href: '/employer/shortlisted', label: 'Shortlisted', icon: Star },
+            { href: '/employer/saved-candidates', label: 'Saved Candidates', icon: Bookmark },
             { href: '/employer/interviews', label: 'Interviews', icon: Calendar },
             { href: '/employer/messages', label: 'Messages', icon: MessageSquare },
             { href: '/employer/company-profile', label: 'Company Profile', icon: Building2 },
             { href: '/employer/pricing', label: 'Plans & Billing', icon: CreditCard },
+            { href: '/employer/invoices', label: 'Payment History', icon: Receipt },
             { href: '/employer/reports', label: 'Reports & Insights', icon: BarChart3 },
             { href: '/employer/team', label: 'Team Members', icon: UserCog },
             { href: '/employer/notifications', label: 'Notifications', icon: Bell },
-            { href: '/employer/settings', label: 'Settings', icon: Settings },
+            { href: '/employer/settings', label: 'Support & Settings', icon: Settings },
           ]
         : [
             { href: '/candidate/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -192,7 +196,7 @@ export function DashboardShell({
       </div>
 
       {/* Scrollable Navigation */}
-      <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-0.5 no-scrollbar">
+      <nav className="flex-1 overflow-y-auto px-2 py-2 space-y-0.5 no-scrollbar">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
@@ -201,18 +205,18 @@ export function DashboardShell({
               key={item.href}
               href={item.href}
               onClick={onNavigate}
-              className={`group flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[12px] font-medium transition-all ${
+              className={`group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[11.5px] font-medium transition-all ${
                 active
-                  ? 'bg-gradient-to-r from-[#7c3aed] to-[#5b21b6] text-white shadow-md shadow-black/20 font-semibold'
-                  : 'text-white/75 hover:bg-white/[0.08] hover:text-white'
+                  ? 'bg-gradient-to-r from-[#7c3aed] to-[#5b21b6] text-white shadow-sm font-semibold'
+                  : 'text-white/78 hover:bg-white/[0.08] hover:text-white'
               }`}
             >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <Icon className="w-4 h-4 shrink-0" />
+              <span className="flex items-center gap-2 min-w-0">
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{item.label}</span>
               </span>
               <ChevronRight
-                className={`w-3.5 h-3.5 shrink-0 transition-transform ${
+                className={`w-3 h-3 shrink-0 transition-transform ${
                   active ? 'text-white/90' : 'text-white/30 group-hover:translate-x-0.5'
                 }`}
               />

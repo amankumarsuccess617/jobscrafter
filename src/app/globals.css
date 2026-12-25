@@ -13,6 +13,7 @@
 
 html {
   font-size: 14.5px;
+  scroll-behavior: smooth;
   text-rendering: optimizeLegibility;
 }
 
@@ -42,7 +43,7 @@ h1, h2, h3, h4 {
 @keyframes jcFadeUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -50,17 +51,117 @@ h1, h2, h3, h4 {
   }
 }
 
+@keyframes jcScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes jcFloat {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px);
+  }
+  50% {
+    transform: translateY(-10px) translateX(6px);
+  }
+}
+
+@keyframes jcOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes jcOrbitReverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes jcShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes jcPulseRing {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
 .jc-fade-up {
-  animation: jcFadeUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: jcFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.jc-scale-in {
+  animation: jcScaleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.jc-float {
+  animation: jcFloat 7s ease-in-out infinite;
+}
+
+.jc-float-slow {
+  animation: jcFloat 10s ease-in-out infinite reverse;
+}
+
+.jc-orbit {
+  animation: jcOrbit 1.15s linear infinite;
+}
+
+.jc-orbit-reverse {
+  animation: jcOrbitReverse 1.8s linear infinite;
+}
+
+.jc-pulse-ring {
+  animation: jcPulseRing 1.8s ease-in-out infinite;
+}
+
+.jc-shimmer-bar {
+  background: linear-gradient(90deg, #6b21d6 0%, #a855f7 35%, #facc15 55%, #6b21d6 100%);
+  background-size: 200% 100%;
+  animation: jcShimmer 1.4s linear infinite;
 }
 
 .jc-card {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
 .jc-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 25px -10px rgba(76, 29, 149, 0.14);
+  box-shadow: 0 12px 28px -10px rgba(76, 29, 149, 0.16);
+}
+
+.jc-btn {
+  transition: transform 0.16s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.jc-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -6px rgba(107, 33, 214, 0.42);
+}
+
+.jc-btn:active:not(:disabled) {
+  transform: translateY(0px) scale(0.985);
+}
+
+.jc-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
 .no-scrollbar::-webkit-scrollbar {

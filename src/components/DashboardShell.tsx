@@ -95,6 +95,7 @@ export function DashboardShell({
           { href: '/admin/team', label: 'Staff & Roles', icon: UserCog },
           { href: '/admin/compliance', label: 'Compliance Centre', icon: Scale },
           { href: '/admin/audit-logs', label: 'Audit Logs', icon: ScrollText },
+          { href: '/admin/weblogs', label: 'Web & App Logs', icon: Globe },
           { href: '/admin/settings', label: 'Settings', icon: Settings },
         ]
       : portal === 'employer'

@@ -451,4 +451,18 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  // Live Web & App Logs
+  adminGetWebLogs: (params?: { source?: string; level?: string; limit?: number }) => {
+    const qs = new URLSearchParams();
+    if (params?.source) qs.set('source', params.source);
+    if (params?.level) qs.set('level', params.level);
+    if (params?.limit) qs.set('limit', String(params.limit));
+    return request<{
+      logs: Array<Record<string, unknown>>;
+      summary: { totalCount: number; errorCount: number; websiteCount: number; appCount: number };
+    }>(`/admin/weblogs${qs.toString() ? `?${qs.toString()}` : ''}`);
+  },
+  adminClearWebLogs: () =>
+    request<{ cleared: number }>('/admin/weblogs', { method: 'DELETE' }),
 };

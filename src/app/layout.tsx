@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { StoreProvider } from '@/lib/store';
 import { RouteProgressBar } from '@/components/RouteProgressBar';
+import { WebLogger } from '@/components/WebLogger';
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={jakarta.variable}>
       <body className={jakarta.className}>
         <RouteProgressBar />
+        <WebLogger />
         <StoreProvider>{children}</StoreProvider>
       </body>
     </html>

@@ -14,7 +14,11 @@ export const metadata: Metadata = {
   title: 'Jobscrafter — Find the Right Job & Hire Top Talent',
   description:
     'Jobscrafter connects job seekers with verified employers across India. Search jobs, build ATS-friendly resumes, and hire faster.',
-  icons: { icon: '/favicon.png' },
+  icons: {
+    icon: '/favicon.png?v=3',
+    shortcut: '/favicon.png?v=3',
+    apple: '/favicon.png?v=3',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

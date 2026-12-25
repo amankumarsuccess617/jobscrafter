@@ -228,11 +228,23 @@ export const api = {
     }),
   adminDeleteUser: (id: string) =>
     request<{ deleted: boolean }>(`/admin/users/${id}`, { method: 'DELETE' }),
+  adminCreateUser: (payload: Record<string, unknown>) =>
+    request<Record<string, unknown>>('/admin/users', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  adminCreateJob: (payload: Record<string, unknown>) =>
+    request<Record<string, unknown>>('/admin/jobs', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   adminModerateJob: (id: string, payload: Record<string, unknown>) =>
     request<Record<string, unknown>>(`/admin/jobs/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(payload),
     }),
+  adminDeleteJob: (id: string) =>
+    request<{ deleted: boolean }>(`/admin/jobs/${id}`, { method: 'DELETE' }),
   adminTickets: () => request<Array<Record<string, unknown>>>('/admin/tickets'),
   adminUpdateTicket: (id: string, status: string) =>
     request<Record<string, unknown>>(`/admin/tickets/${id}`, {

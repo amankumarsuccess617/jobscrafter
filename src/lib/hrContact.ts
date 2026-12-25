@@ -1,3 +1,13 @@
+export type ScreeningQuestionType = 'text' | 'yes_no' | 'single_choice' | 'multi_choice';
+
+export interface ScreeningQuestionItem {
+  id: string;
+  question: string;
+  type: ScreeningQuestionType;
+  options?: string[];
+  required?: boolean;
+}
+
 export interface HrJobLike {
   title: string;
   company: string;
@@ -7,7 +17,7 @@ export interface HrJobLike {
   category?: string;
   hrPhone?: string | null;
   hrWhatsapp?: string | null;
-  screeningQuestions?: string[];
+  screeningQuestions?: Array<string | ScreeningQuestionItem>;
 }
 
 export interface CandidateLike {
@@ -48,13 +58,51 @@ export function buildHrWhatsAppUrl(job: HrJobLike, candidate: CandidateLike): st
   return `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
-export function getJobScreeningQuestions(job: HrJobLike): string[] {
-  if (Array.isArray(job.screeningQuestions) && job.screeningQuestions.length > 0) {
-    return job.screeningQuestions;
-  }
+export function normalizeScreeningQuestions(
+  raw?: Array<string | ScreeningQuestionItem> | null,
+): ScreeningQuestionItem[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ScreeningQuestionItem[] = [];
+  raw.forEach((item, idx) => {
+    let parsed: string | ScreeningQuestionItem = item;
+    if (typeof item === 'string' && item.trim().startsWith('{')) {
+      try {
+        parsed = JSON.parse(item) as ScreeningQuestionItem;
+      } catch {
+        parsed = item;
+      }
+    }
+    if (typeof parsed === 'string') {
+      const q = parsed.trim();
+      if (q) {
+        out.push({ id: `q_${idx}`, question: q, type: 'text', options: [], required: true });
+      }
+    } else if (parsed && typeof parsed === 'object' && parsed.question) {
+      out.push({
+        id: parsed.id || `q_${idx}`,
+        question: String(parsed.question).trim(),
+        type: (['text', 'yes_no', 'single_choice', 'multi_choice'].includes(parsed.type)
+          ? parsed.type
+          : 'text') as ScreeningQuestionType,
+        options: Array.isArray(parsed.options) ? parsed.options.map(String).filter(Boolean) : [],
+        required: parsed.required !== false,
+      });
+    }
+  });
+  return out;
+}
+
+export function getStructuredScreeningQuestions(job: HrJobLike): ScreeningQuestionItem[] {
+  const normalized = normalizeScreeningQuestions(job.screeningQuestions);
+  if (normalized.length > 0) return normalized;
+
   const text = `${job.title} ${job.category || ''} ${job.experience || ''}`.toLowerCase();
   const isAccountant = text.includes('accountant') || text.includes('finance') || text.includes('tally');
-  const isTech = text.includes('developer') || text.includes('engineer') || text.includes('software') || text.includes('it');
+  const isTech =
+    text.includes('developer') ||
+    text.includes('engineer') ||
+    text.includes('software') ||
+    text.includes('it');
   const isSenior =
     text.includes('manager') ||
     text.includes('leader') ||
@@ -70,24 +118,78 @@ export function getJobScreeningQuestions(job: HrJobLike): string[] {
 
   if (isAccountant) {
     return [
-      'How many years of accounting / bookkeeping experience do you have?',
-      'Do you have hands-on experience with Tally Prime, GST filing, and MS Excel?',
-      'What is your current & expected monthly salary, and how soon can you join?',
+      {
+        id: 'acc_1',
+        question: 'How many years of Accounting / Bookkeeping experience do you have?',
+        type: 'single_choice',
+        options: ['Fresher', '1 – 2 Years', '2 – 5 Years', '5+ Years'],
+        required: true,
+      },
+      {
+        id: 'acc_2',
+        question: 'Which accounting tools & skills do you know? (Select all that apply)',
+        type: 'multi_choice',
+        options: ['Tally Prime', 'GST Filing', 'TDS / ITR', 'MS Excel', 'Payroll'],
+        required: true,
+      },
+      {
+        id: 'acc_3',
+        question: 'Can you join immediately or within 15 days?',
+        type: 'yes_no',
+        required: true,
+      },
     ];
   }
   if (isTech) {
     return [
-      'How many years of hands-on development / IT experience do you have?',
-      'Which primary technologies or projects have you worked on recently?',
-      'What is your expected monthly salary and notice period?',
+      {
+        id: 'tech_1',
+        question: 'Total hands-on IT / Software Development experience?',
+        type: 'single_choice',
+        options: ['Fresher', '1 – 2 Years', '2 – 4 Years', '4+ Years'],
+        required: true,
+      },
+      {
+        id: 'tech_2',
+        question: 'Which technologies are you comfortable working with?',
+        type: 'multi_choice',
+        options: ['React / Next.js', 'Node.js', 'Flutter', 'Python', 'SQL / PostgreSQL'],
+        required: true,
+      },
+      {
+        id: 'tech_3',
+        question: 'What is your expected monthly salary (in-hand)?',
+        type: 'text',
+        required: true,
+      },
     ];
   }
   if (isSenior) {
     return [
-      `How many years of relevant experience do you have for ${job.title}?`,
-      'Have you handled team targets, client coordination, or operations previously?',
-      'What is your expected salary and availability to join?',
+      {
+        id: 'sen_1',
+        question: `How many years of relevant experience do you have for ${job.title}?`,
+        type: 'single_choice',
+        options: ['Fresher', '1 – 2 Years', '2 – 5 Years', '5+ Years'],
+        required: true,
+      },
+      {
+        id: 'sen_2',
+        question: 'Are you comfortable working in the specified shift & location?',
+        type: 'yes_no',
+        required: true,
+      },
+      {
+        id: 'sen_3',
+        question: 'What is your expected monthly salary?',
+        type: 'text',
+        required: false,
+      },
     ];
   }
   return [];
+}
+
+export function getJobScreeningQuestions(job: HrJobLike): string[] {
+  return getStructuredScreeningQuestions(job).map((q) => q.question);
 }

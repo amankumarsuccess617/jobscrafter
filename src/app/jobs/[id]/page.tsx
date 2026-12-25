@@ -24,7 +24,7 @@ import { api } from '@/lib/api';
 import {
   buildHrTelUrl,
   buildHrWhatsAppUrl,
-  getJobScreeningQuestions,
+  getStructuredScreeningQuestions,
   HrJobLike,
 } from '@/lib/hrContact';
 
@@ -56,7 +56,7 @@ export default function JobDetailsPage() {
   }
 
   const jobExt = job as unknown as HrJobLike;
-  const screeningQuestions = getJobScreeningQuestions(jobExt);
+  const screeningQuestions = getStructuredScreeningQuestions(jobExt);
   const applied = Boolean(user) && applications.some((a) => a.job.id === job.id);
   const saved = Boolean(user) && savedJobIds.includes(job.id);
 
@@ -110,8 +110,8 @@ export default function JobDetailsPage() {
     e.preventDefault();
     setSubmitting(true);
     const formatted = screeningQuestions.map((q, i) => ({
-      question: q,
-      answer: answers[i]?.trim() || 'Yes',
+      question: q.question,
+      answer: answers[i]?.trim() || (q.type === 'yes_no' ? 'Yes' : 'N/A'),
     }));
     try {
       await api.applyJob(job.id, {
@@ -373,22 +373,98 @@ export default function JobDetailsPage() {
                 </label>
               </div>
 
-              {screeningQuestions.map((q, idx) => (
-                <div key={idx}>
-                  <label className="block text-[12px] font-semibold text-[#161326] mb-1">
-                    {idx + 1}. {q}
-                  </label>
-                  <input
-                    required
-                    value={answers[idx] || ''}
-                    onChange={(e) =>
-                      setAnswers((prev) => prev.map((v, i) => (i === idx ? e.target.value : v)))
-                    }
-                    placeholder="Type your answer..."
-                    className="w-full px-3 py-2 rounded-lg border border-[#eae6f4] text-[12.5px] focus:outline-none focus:border-[#6b21d6]"
-                  />
-                </div>
-              ))}
+              {screeningQuestions.map((q, idx) => {
+                const currentVal = answers[idx] || '';
+                const selectedMulti = currentVal
+                  ? currentVal.split(', ').filter(Boolean)
+                  : [];
+                const setAnswerAt = (val: string) =>
+                  setAnswers((prev) => prev.map((v, i) => (i === idx ? val : v)));
+
+                return (
+                  <div
+                    key={q.id || idx}
+                    className="p-3 rounded-xl border border-[#eae6f4] bg-[#faf8ff] space-y-2"
+                  >
+                    <label className="block text-[12px] font-semibold text-[#161326]">
+                      {idx + 1}. {q.question}
+                      {q.required && <span className="text-[#dc2626] ml-0.5">*</span>}
+                    </label>
+
+                    {q.type === 'yes_no' ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        {['Yes', 'No'].map((choice) => (
+                          <button
+                            key={choice}
+                            type="button"
+                            onClick={() => setAnswerAt(choice)}
+                            className={`py-2 rounded-lg text-[12px] font-semibold border transition cursor-pointer ${
+                              currentVal === choice
+                                ? 'bg-[#6b21d6] text-white border-[#6b21d6]'
+                                : 'bg-white text-[#4b4760] border-[#eae6f4] hover:border-[#6b21d6]'
+                            }`}
+                          >
+                            {choice}
+                          </button>
+                        ))}
+                      </div>
+                    ) : q.type === 'single_choice' && q.options && q.options.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {q.options.map((opt) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => setAnswerAt(opt)}
+                            className={`px-3 py-1.5 rounded-full text-[11.5px] font-semibold border transition cursor-pointer ${
+                              currentVal === opt
+                                ? 'bg-[#6b21d6] text-white border-[#6b21d6]'
+                                : 'bg-white text-[#4b4760] border-[#eae6f4] hover:border-[#6b21d6]'
+                            }`}
+                          >
+                            {currentVal === opt ? '● ' : '○ '}
+                            {opt}
+                          </button>
+                        ))}
+                      </div>
+                    ) : q.type === 'multi_choice' && q.options && q.options.length > 0 ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {q.options.map((opt) => {
+                          const checked = selectedMulti.includes(opt);
+                          const toggleOpt = () => {
+                            const next = checked
+                              ? selectedMulti.filter((x) => x !== opt)
+                              : [...selectedMulti, opt];
+                            setAnswerAt(next.join(', '));
+                          };
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={toggleOpt}
+                              className={`px-3 py-1.5 rounded-lg text-[11.5px] font-semibold border transition cursor-pointer ${
+                                checked
+                                  ? 'bg-[#f3eeff] text-[#5b1bc4] border-[#6b21d6]'
+                                  : 'bg-white text-[#4b4760] border-[#eae6f4] hover:border-[#6b21d6]'
+                              }`}
+                            >
+                              {checked ? '☑ ' : '☐ '}
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <input
+                        required={q.required !== false}
+                        value={currentVal}
+                        onChange={(e) => setAnswerAt(e.target.value)}
+                        placeholder="Type your answer..."
+                        className="w-full px-3 py-2 rounded-lg border border-[#eae6f4] bg-white text-[12.5px] focus:outline-none focus:border-[#6b21d6]"
+                      />
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             <button

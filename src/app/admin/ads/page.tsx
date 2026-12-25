@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Megaphone, Plus, Trash2, Power, MousePointerClick, ExternalLink } from 'lucide-react';
+import { Megaphone, Plus, Trash2, Power, MousePointerClick, ExternalLink, Pencil, X } from 'lucide-react';
 import { DashboardShell } from '@/components/DashboardShell';
 import { api } from '@/lib/api';
 
@@ -30,6 +30,7 @@ export default function AdminAdsPage() {
   const [placement, setPlacement] = useState<'TOP_BANNER' | 'FEED_INLINE'>('TOP_BANNER');
   const [bgTheme, setBgTheme] = useState<'teal' | 'gradient' | 'purple' | 'slate'>('teal');
   const [ratingText, setRatingText] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -46,12 +47,41 @@ export default function AdminAdsPage() {
     load();
   }, []);
 
+  const resetForm = () => {
+    setEditingId(null);
+    setTitle('');
+    setSponsor('');
+    setSubtitle('');
+    setCtaText('Enroll Now →');
+    setTargetUrl('https://jobscrafter.in/jobs');
+    setPlacement('TOP_BANNER');
+    setBgTheme('teal');
+    setRatingText('');
+  };
+
+  const startEdit = (ad: AdItem) => {
+    setEditingId(ad.id);
+    setTitle(ad.title);
+    setSponsor(ad.sponsor);
+    setSubtitle(ad.subtitle);
+    setCtaText(ad.ctaText);
+    setTargetUrl(ad.targetUrl);
+    setPlacement(ad.placement === 'FEED_INLINE' ? 'FEED_INLINE' : 'TOP_BANNER');
+    setBgTheme(
+      (['teal', 'gradient', 'purple', 'slate'].includes(ad.bgTheme)
+        ? ad.bgTheme
+        : 'teal') as 'teal' | 'gradient' | 'purple' | 'slate',
+    );
+    setRatingText(ad.ratingText || '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const createAd = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setNotice('');
     try {
-      await api.adminCreateAd({
+      const payload = {
         title,
         sponsor: sponsor || title,
         subtitle,
@@ -60,15 +90,18 @@ export default function AdminAdsPage() {
         placement,
         bgTheme,
         ratingText: ratingText || undefined,
-      });
-      setTitle('');
-      setSponsor('');
-      setSubtitle('');
-      setRatingText('');
-      setNotice('Banner Ad published live to Website & Android App!');
+      };
+      if (editingId) {
+        await api.adminUpdateAd(editingId, payload);
+        setNotice('Banner Ad updated live!');
+      } else {
+        await api.adminCreateAd(payload);
+        setNotice('Banner Ad published live to Website & Android App!');
+      }
+      resetForm();
       await load();
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'Failed to create ad');
+      setNotice(err instanceof Error ? err.message : 'Failed to save ad');
     } finally {
       setSaving(false);
     }
@@ -108,7 +141,20 @@ export default function AdminAdsPage() {
           onSubmit={createAd}
           className="bg-white rounded-2xl border border-[#eae6f4] p-5 space-y-3.5"
         >
-          <h2 className="text-[14px] font-extrabold text-[#161326]">Create New Ad Campaign</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-[14px] font-bold text-[#161326]">
+              {editingId ? 'Edit Ad Campaign' : 'Create New Ad Campaign'}
+            </h2>
+            {editingId && (
+              <button
+                type="button"
+                onClick={resetForm}
+                className="text-[11.5px] font-semibold text-[#6e6b80] hover:text-[#161326] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" /> Cancel Edit
+              </button>
+            )}
+          </div>
           <div className="grid sm:grid-cols-2 gap-3 text-[12.5px]">
             <div>
               <label className="block text-[11px] font-semibold text-[#6e6b80] mb-1">
@@ -214,9 +260,10 @@ export default function AdminAdsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="px-5 py-2 rounded-xl bg-[#6b21d6] hover:bg-[#4c1d95] text-white text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-[#6b21d6] hover:bg-[#4c1d95] text-white text-[12.5px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Plus className="w-4 h-4" /> {saving ? 'Publishing...' : 'Publish Live Ad'}
+            <Plus className="w-4 h-4" />{' '}
+            {saving ? 'Saving...' : editingId ? 'Save Ad Changes' : 'Publish Live Ad'}
           </button>
         </form>
 
@@ -261,7 +308,15 @@ export default function AdminAdsPage() {
                   </a>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => startEdit(ad)}
+                    className="p-1.5 rounded-lg text-[#6b21d6] hover:bg-[#f3eeff] cursor-pointer"
+                    title="Edit Ad"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => toggleAd(ad)}

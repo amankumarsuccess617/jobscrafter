@@ -11,7 +11,7 @@ import { api } from '@/lib/api';
 
 export default function PostJobPage() {
   const router = useRouter();
-  const { user, company, postJob } = useStore();
+  const { user, company } = useStore();
   const [step, setStep] = useState(0);
   const [title, setTitle] = useState('');
   const [companyType, setCompanyType] = useState('Private Limited');
@@ -59,41 +59,56 @@ export default function PostJobPage() {
   const [description, setDescription] = useState(
     'Manage day-to-day operations, maintain accurate records, and coordinate with the team.',
   );
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const steps = ['Job Details', 'Screening & Requirements', 'Preview'];
 
-  const publish = (status: 'Active' | 'Draft') => {
-    postJob({
-      title: title.trim() || 'Untitled Job',
-      company: company.name,
-      companyType,
-      logoText: company.name.slice(0, 2).toUpperCase(),
-      logoBg: '#2563EB',
-      salary,
-      country,
-      state: stateVal,
-      district,
-      city: city || 'Patna',
-      pincode,
-      addressLine,
-      location,
-      jobType,
-      experience,
-      category,
-      subCategory,
-      vacancies: Number(vacancies) || 5,
-      status,
-      description: [description],
-      requirements: [
-        `Minimum Education: ${education}`,
-        `Shift / Timings: ${shiftTiming}`,
-        'Good communication & punctuality.',
-      ],
-      ...(hrPhone ? { hrPhone } : {}),
-      ...(hrWhatsapp ? { hrWhatsapp } : {}),
-      ...(screeningQuestions.length > 0 ? { screeningQuestions } : {}),
-    } as Parameters<typeof postJob>[0]);
-    router.push('/employer/manage-jobs');
+  const publish = async (status: 'Active' | 'Draft') => {
+    setErrorMsg('');
+    if (!title.trim()) {
+      setErrorMsg('Please enter a Job Title before publishing.');
+      setStep(0);
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await api.createJob({
+        title: title.trim(),
+        company: company.name,
+        companyType,
+        logoText: company.name.slice(0, 2).toUpperCase(),
+        logoBg: '#2563EB',
+        salary,
+        country,
+        state: stateVal,
+        district,
+        city: city || 'Patna',
+        pincode,
+        addressLine,
+        location,
+        jobType,
+        experience,
+        category,
+        subCategory,
+        vacancies: Number(vacancies) || 5,
+        status,
+        description: [description],
+        requirements: [
+          `Minimum Education: ${education}`,
+          `Shift / Timings: ${shiftTiming}`,
+          'Good communication & punctuality.',
+        ],
+        ...(hrPhone ? { hrPhone } : {}),
+        ...(hrWhatsapp ? { hrWhatsapp } : {}),
+        ...(screeningQuestions.length > 0 ? { screeningQuestions } : {}),
+      });
+      router.push('/employer/manage-jobs');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to publish job');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -134,6 +149,11 @@ export default function PostJobPage() {
         </div>
 
         <div className="mt-4 max-w-3xl space-y-4">
+          {errorMsg && (
+            <div className="px-3.5 py-2.5 rounded-xl bg-[#fef2f2] border border-[#fecaca] text-[#dc2626] text-[12px] font-semibold">
+              {errorMsg}
+            </div>
+          )}
           {step === 0 && (
             <div className="grid sm:grid-cols-2 gap-3.5">
               <div className="sm:col-span-2">
@@ -441,13 +461,16 @@ export default function PostJobPage() {
             </button>
             <button
               type="button"
+              disabled={submitting}
               onClick={() => (step < 2 ? setStep(step + 1) : publish('Active'))}
-              className="px-5 py-2 rounded-xl bg-[#6b21d6] hover:bg-[#4c1d95] text-white text-[12.5px] font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-[#6b21d6] hover:bg-[#4c1d95] disabled:opacity-60 text-white text-[12.5px] font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               {step < 2 ? (
                 <>
                   Next <ArrowRight className="w-4 h-4" />
                 </>
+              ) : submitting ? (
+                'Publishing...'
               ) : (
                 'Publish Job'
               )}

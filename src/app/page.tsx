@@ -215,11 +215,11 @@ export default function HomePage() {
             </div>
 
             {/* Center Cutout Portrait with Playful Purple Sparks */}
-            <div className="lg:col-span-4 relative flex justify-center items-end self-end -mb-12 md:-mb-16">
+            <div className="lg:col-span-4 relative flex justify-center items-end self-end -mb-14 md:-mb-20">
               {/* 3 Playful purple spark strokes near her head */}
               <svg
                 viewBox="0 0 60 60"
-                className="hidden sm:block absolute top-6 left-4 lg:left-0 w-11 h-11 text-[#5B21B6]"
+                className="hidden sm:block absolute top-6 left-2 lg:-left-2 w-12 h-12 text-[#5B21B6]"
                 fill="none"
               >
                 <path d="M12 36 L26 42" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
@@ -227,9 +227,9 @@ export default function HomePage() {
                 <path d="M38 10 L42 26" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
               </svg>
               <img
-                src="/images/hero_girl.png"
+                src="/images/hero_girl.png?v=2"
                 alt="Happy Indian Job Seeker on Jobscrafter"
-                className="relative z-10 w-[260px] sm:w-[310px] lg:w-[345px] max-w-full h-auto object-contain drop-shadow-[0_14px_24px_rgba(46,16,101,0.18)]"
+                className="relative z-10 w-[290px] sm:w-[345px] lg:w-[390px] max-w-full h-auto object-contain drop-shadow-[0_14px_26px_rgba(46,16,101,0.16)]"
               />
             </div>
 

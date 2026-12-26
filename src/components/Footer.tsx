@@ -22,6 +22,30 @@ export function Footer({ portal = 'candidate' }: { portal?: 'candidate' | 'emplo
           <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#facc15]">
             <ShieldCheck className="w-3.5 h-3.5" /> 100% Verified Jobs · Zero Fees
           </div>
+          <div className="pt-1">
+            <a
+              href="https://play.google.com/store/apps/details?id=com.jobscrafter.jobscrafter"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2.5 bg-black hover:bg-[#111827] border border-white/25 hover:border-[#facc15] rounded-xl px-3.5 py-2 transition shadow-md"
+              aria-label="Get Jobscrafter on Google Play"
+            >
+              <svg viewBox="0 0 24 24" className="w-6 h-6 shrink-0" aria-hidden="true">
+                <path fill="#4285F4" d="M3.609 1.814L13.792 12 3.61 22.186a1.76 1.76 0 0 1-.61-1.335V3.149c0-.517.224-.995.609-1.335z" />
+                <path fill="#34A853" d="M17.207 8.585L13.792 12l3.415 3.415 3.854-2.192c.786-.447.786-1.584 0-2.03l-3.854-2.608z" />
+                <path fill="#FBBC05" d="M3.61 22.186L13.792 12l3.415 3.415-11.58 6.587c-.688.391-1.515.32-2.017-.184z" />
+                <path fill="#EA4335" d="M3.609 1.814c.503-.504 1.33-.575 2.018-.184l11.58 6.955L13.792 12 3.609 1.814z" />
+              </svg>
+              <span className="flex flex-col leading-none text-left">
+                <span className="text-[9px] uppercase tracking-wider text-white/80 font-semibold">
+                  Get it on
+                </span>
+                <span className="text-[14px] font-extrabold text-white tracking-tight mt-0.5">
+                  Google Play
+                </span>
+              </span>
+            </a>
+          </div>
         </div>
 
         {/* For Candidates */}

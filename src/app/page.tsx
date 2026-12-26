@@ -212,6 +212,31 @@ export default function HomePage() {
                   <FileText className="w-4 h-4" /> Build Resume
                 </Link>
               </div>
+
+              <div className="flex justify-center lg:justify-start pt-1">
+                <a
+                  href="https://play.google.com/store/apps/details?id=com.jobscrafter.jobscrafter"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 bg-[#12101F] hover:bg-[#1f1b33] text-white border border-[#2E1065]/25 rounded-xl px-4 py-2 transition shadow-md"
+                  aria-label="Download Jobscrafter on Google Play"
+                >
+                  <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" aria-hidden="true">
+                    <path fill="#4285F4" d="M3.609 1.814L13.792 12 3.61 22.186a1.76 1.76 0 0 1-.61-1.335V3.149c0-.517.224-.995.609-1.335z" />
+                    <path fill="#34A853" d="M17.207 8.585L13.792 12l3.415 3.415 3.854-2.192c.786-.447.786-1.584 0-2.03l-3.854-2.608z" />
+                    <path fill="#FBBC05" d="M3.61 22.186L13.792 12l3.415 3.415-11.58 6.587c-.688.391-1.515.32-2.017-.184z" />
+                    <path fill="#EA4335" d="M3.609 1.814c.503-.504 1.33-.575 2.018-.184l11.58 6.955L13.792 12 3.609 1.814z" />
+                  </svg>
+                  <span className="flex flex-col leading-none text-left">
+                    <span className="text-[8.5px] uppercase tracking-wider text-white/75 font-semibold">
+                      Get it on
+                    </span>
+                    <span className="text-[13px] font-extrabold text-white tracking-tight mt-0.5">
+                      Google Play
+                    </span>
+                  </span>
+                </a>
+              </div>
             </div>
 
             {/* Center Cutout Portrait with Playful Purple Sparks */}
@@ -571,7 +596,47 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 8. Employer CTA */}
+      {/* 8. Download Mobile App (Google Play Store Banner) */}
+      <section className="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-8">
+        <div className="rounded-2xl bg-gradient-to-r from-[#2E1065] via-[#4C1D95] to-[#6D28D9] p-6 sm:p-8 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-[0_18px_38px_-14px_rgba(46,16,101,0.38)]">
+          <div className="space-y-2 text-center md:text-left">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[#facc15] text-[11px] font-bold uppercase tracking-wider">
+              Jobscrafter Android App
+            </span>
+            <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight">
+              Apply to Verified Jobs Faster on Your Phone
+            </h3>
+            <p className="text-white/80 text-[13px] max-w-xl leading-relaxed">
+              Get instant job alerts, one-tap HR call &amp; WhatsApp connect, and our free ATS
+              resume builder right from the Jobscrafter mobile app.
+            </p>
+          </div>
+          <a
+            href="https://play.google.com/store/apps/details?id=com.jobscrafter.jobscrafter"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-3 bg-black hover:bg-[#111827] border-2 border-white/25 hover:border-[#facc15] rounded-2xl px-5 py-3 transition shadow-xl shrink-0"
+            aria-label="Download Jobscrafter App on Google Play"
+          >
+            <svg viewBox="0 0 24 24" className="w-8 h-8 shrink-0" aria-hidden="true">
+              <path fill="#4285F4" d="M3.609 1.814L13.792 12 3.61 22.186a1.76 1.76 0 0 1-.61-1.335V3.149c0-.517.224-.995.609-1.335z" />
+              <path fill="#34A853" d="M17.207 8.585L13.792 12l3.415 3.415 3.854-2.192c.786-.447.786-1.584 0-2.03l-3.854-2.608z" />
+              <path fill="#FBBC05" d="M3.61 22.186L13.792 12l3.415 3.415-11.58 6.587c-.688.391-1.515.32-2.017-.184z" />
+              <path fill="#EA4335" d="M3.609 1.814c.503-.504 1.33-.575 2.018-.184l11.58 6.955L13.792 12 3.609 1.814z" />
+            </svg>
+            <span className="flex flex-col leading-none text-left">
+              <span className="text-[10px] uppercase tracking-wider text-white/80 font-semibold">
+                Get it on
+              </span>
+              <span className="text-[18px] font-extrabold text-white tracking-tight mt-0.5">
+                Google Play
+              </span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      {/* 9. Employer CTA */}
       <section className="max-w-6xl w-full mx-auto px-4 sm:px-6 pb-10">
         <div className="rounded-2xl bg-white border border-[#eae6f4] p-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <div>

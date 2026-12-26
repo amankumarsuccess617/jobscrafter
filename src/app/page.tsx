@@ -258,36 +258,68 @@ export default function HomePage() {
               />
             </div>
 
-            {/* Right 4 Floating White Pill Feature Cards */}
-            <div className="lg:col-span-3 space-y-3 mt-14 lg:mt-0 relative z-10">
+            {/* Right 4 Impactful Glassmorphic Feature Cards */}
+            <div className="lg:col-span-3 space-y-2.5 mt-14 lg:mt-0 relative z-10">
               {[
-                { icon: ShieldCheck, label: '100% Verified Jobs', href: '/jobs' },
+                {
+                  icon: ShieldCheck,
+                  title: '100% Verified Jobs',
+                  sub: 'KYC-checked employers • Zero fees',
+                  iconBg: 'bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-500/35',
+                  hoverBorder: 'hover:border-emerald-300',
+                  tagColor: 'text-emerald-700 bg-emerald-50',
+                  href: '/jobs',
+                },
                 {
                   icon: FileText,
-                  label: 'Free ATS Resume Builder',
+                  title: 'Free ATS Resume Builder',
+                  sub: 'Recruiter-ready PDF in 2 mins',
+                  iconBg: 'bg-gradient-to-br from-violet-600 to-indigo-600 shadow-violet-600/35',
+                  hoverBorder: 'hover:border-violet-300',
+                  tagColor: 'text-violet-700 bg-violet-50',
                   href: user ? '/resume-builder' : '/login?next=/resume-builder',
                 },
-                { icon: PhoneCall, label: 'Direct HR Connection', href: '/jobs' },
+                {
+                  icon: PhoneCall,
+                  title: 'Direct HR Call & WhatsApp',
+                  sub: 'Connect directly with hiring HRs',
+                  iconBg: 'bg-gradient-to-br from-amber-500 to-orange-500 shadow-amber-500/35',
+                  hoverBorder: 'hover:border-amber-300',
+                  tagColor: 'text-amber-700 bg-amber-50',
+                  href: '/jobs',
+                },
                 {
                   icon: Bell,
-                  label: 'Job Alerts for New Openings',
+                  title: 'Instant Job Alerts',
+                  sub: 'Real-time updates on new openings',
+                  iconBg: 'bg-gradient-to-br from-rose-500 to-pink-600 shadow-rose-500/35',
+                  hoverBorder: 'hover:border-rose-300',
+                  tagColor: 'text-rose-700 bg-rose-50',
                   href: user ? '/candidate/alerts' : '/login?mode=signup',
                 },
-              ].map((pill, idx) => {
-                const Icon = pill.icon;
+              ].map((card, idx) => {
+                const Icon = card.icon;
                 return (
                   <Link
-                    key={pill.label}
-                    href={pill.href}
-                    className="jc-fade-up jc-card flex items-center gap-3 bg-white rounded-full px-4 py-2.5 shadow-[0_8px_24px_-8px_rgba(46,16,101,0.28)] border border-white/80 hover:border-[#facc15]"
+                    key={card.title}
+                    href={card.href}
+                    className={`group jc-fade-up flex items-center gap-3 bg-white/95 backdrop-blur-md rounded-2xl px-3.5 py-2.5 shadow-[0_14px_30px_-10px_rgba(24,8,64,0.38)] border border-white/90 ${card.hoverBorder} hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-10px_rgba(24,8,64,0.48)] transition-all duration-200`}
                     style={{ animationDelay: `${idx * 70}ms` }}
                   >
-                    <span className="w-8 h-8 rounded-full bg-[#f3efff] text-[#5B21B6] flex items-center justify-center shrink-0">
-                      <Icon className="w-4 h-4" />
+                    <span
+                      className={`w-10 h-10 rounded-xl ${card.iconBg} text-white flex items-center justify-center shrink-0 shadow-md group-hover:scale-105 transition-transform`}
+                    >
+                      <Icon className="w-5 h-5" />
                     </span>
-                    <span className="text-[12.5px] font-bold text-[#17132B] leading-tight">
-                      {pill.label}
-                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[12.5px] font-extrabold text-[#161326] leading-tight truncate">
+                        {card.title}
+                      </p>
+                      <p className="text-[10.5px] font-medium text-[#5c5773] leading-snug mt-0.5 truncate">
+                        {card.sub}
+                      </p>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#9a94b0] group-hover:text-[#5B21B6] group-hover:translate-x-0.5 transition-all shrink-0" />
                   </Link>
                 );
               })}
